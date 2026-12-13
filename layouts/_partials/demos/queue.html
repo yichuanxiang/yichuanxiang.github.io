@@ -1,0 +1,13 @@
+<div class="demo-title">四条虚构的「稍后再看」</div>
+<label class="demo-query" hidden>查找视频<input type="search" placeholder="试试搜「扫频」" autocomplete="off" maxlength="80"></label>
+<div class="queue-rows">
+  {{ range $i,$v := slice
+    (slice "旋钮从左拧到右" "实验桌" "扫频时，屏幕上会出现什么？")
+    (slice "五次停车和一块海绵" "车间日记" "机械臂绕过车身的那一段")
+    (slice "给一张纸做舞台" "窗边画室" "怎样用折痕画出头发的影子")
+    (slice "让小车绕一圈" "车间日记" "把实拍和地图放到同一帧")
+  }}
+    <label><input type="checkbox" hidden><span><strong>{{ index $v 0 }}</strong><small>{{ index $v 1 }} · {{ index $v 2 }}</small></span></label>
+  {{ end }}
+</div>
+<div class="queue-footer" hidden><span aria-live="polite"></span><button type="button">清空选择</button></div>

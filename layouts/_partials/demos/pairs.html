@@ -1,0 +1,22 @@
+{{- $math := eq . "math" -}}
+{{- $file := cond $math "math-pairs.csv" "recurrent-pairs.csv" -}}
+{{- $lines := after 1 (split (trim (readFile (printf "static/downloads/fieldnotes/%s" $file)) " \r\n") "\n") -}}
+{{- $counts := newScratch -}}
+<div class="demo-title">{{ if $math }}100 对数学题 · 原题和变体{{ else }}200 道选择题 · 循环 4 次和 32 次{{ end }}</div>
+<div class="pairs-chart" aria-hidden="true">
+  {{ range $lines }}
+    {{- $row := split (trim . "\r") "," -}}
+    {{- $code := printf "%s%s" (index $row 1) (index $row 2) -}}
+    {{- $counts.Add $code 1 -}}
+    <i class="pair-{{ $code }}" data-result="{{ $code }}"></i>
+  {{ end }}
+</div>
+<div class="pairs-key" role="group" aria-label="按前后的答题结果突出显示">
+  {{ range $item := slice (slice "11" "两次都对") (slice "10" "由对变错") (slice "01" "由错变对") (slice "00" "两次都错") }}
+    {{ $code := index $item 0 }}
+    <button type="button" value="{{ $code }}" aria-pressed="false" disabled>
+      <i aria-hidden="true" class="pair-{{ $code }}"></i>{{ index $item 1 }} <b>{{ $counts.Get $code }}</b>
+    </button>
+  {{ end }}
+</div>
+<small>每格一题，按 CSV 的顺序从左到右排列。<span data-hint hidden>点图例只看一类，再点一次恢复。</span></small>

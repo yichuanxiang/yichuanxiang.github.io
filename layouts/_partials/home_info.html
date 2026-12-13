@@ -1,4 +1,6 @@
 {{- $posts := where site.RegularPages "Section" "posts" -}}
+{{- $groups := slice -}}
+{{- range hugo.Data.project_groups }}{{ $groups = $groups | append .id }}{{ end -}}
 {{- $portrait := (resources.Get "images/scene-18.jpg").Fit "480x400 webp q85" -}}
 {{- $hero := (resources.Get "images/banner-collage.jpg").Fit "1600x450 webp q80" -}}
 <section class="cappu-home-shell" aria-labelledby="cappu-home-title">
@@ -12,11 +14,11 @@
   <div class="cover-intro">
     <div class="cover-index">
       <a href="{{ "archives/" | relURL }}">{{ len $posts }} 篇手记</a>
+      <a href="{{ "projects/" | relURL }}">{{ len (where $posts "Params.projectGroup" "in" $groups) }} 个项目</a>
       <a href="{{ "tags/" | relURL }}">{{ len site.Taxonomies.tags }} 个主题</a>
-      {{ with last 1 $posts.ByDate.Reverse }}<span>始于 {{ (index . 0).Date.Year }} 年</span>{{ end }}
     </div>
     <h1 id="cappu-home-title">{{ .Site.Params.homeInfoParams.Title }}</h1>
-    <p>记录生活、学习和折腾过的项目。</p>
+    <p>调小车，画插画，做点自己用得上的小工具。</p>
     <div class="cover-actions">
       <a class="cappu-action cappu-action--primary" href="#recent-notes">阅读手记 <span aria-hidden="true">↓</span></a>
       <a class="cappu-action" data-desk-panel="关于我" href="{{ "about/" | relURL }}">关于我 <span aria-hidden="true">→</span></a>

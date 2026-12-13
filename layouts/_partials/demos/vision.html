@@ -1,0 +1,30 @@
+<div class="demo-title">三帧里，中心点挪了多远？</div>
+<div class="demo-choices" hidden role="group" aria-label="测试中心点的稳定性">
+  <button type="button">放上海绵</button>
+  <button type="button">挪走海绵</button>
+  <button type="button">只剩背景</button>
+</div>
+<div class="vision-board">
+  <svg viewBox="0 0 160 120" role="img" aria-label="相机画面示意。十字为示教参照点，圆点为三次取样。">
+    <defs>
+      <pattern id="camera-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+        <path d="M 20 0 H 0 V 20" stroke="#638678" stroke-width=".5" fill="none"/>
+      </pattern>
+    </defs>
+    <rect width="160" height="120" fill="#203c3b"/>
+    <rect width="160" height="120" fill="url(#camera-grid)"/>
+    <rect width="32" height="22" rx="3" x="17" y="17" fill="#a55b70"/>
+    <rect data-cube width="22" height="22" x="86" y="54" rx="1.5" stroke="#ffdfd7" fill="#f99f9b" stroke-width=".5"/>
+    <path d="M97 49v32 M81 65h32" fill="none" stroke="#fff9d7" stroke-width=".65" stroke-dasharray="3 1"/>
+    <g fill="#ffd860" stroke="#382827" stroke-width=".55">
+      <circle cx="96" cy="65" r="1.55"/><circle cx="98" cy="64" r="1.55"/><circle cx="97" cy="66" r="1.55"/>
+    </g>
+    <g fill="#ffeac0" font-size="5"><text x="102" y="47">97, 65</text><text x="6" y="113">160 × 120</text></g>
+  </svg>
+  <div class="vision-readout" aria-live="polite">
+    <strong data-result>三帧稳定</strong>
+    <span data-frames>(96, 65) · (98, 64) · (97, 66)</span>
+    <span data-caption>取平均是 (97, 65)，刚好落在参照点上。</span>
+  </div>
+</div>
+<small>按程序阈值构造的示例。十字是右侧示教参照，三组读数为演示数据。</small>

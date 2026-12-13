@@ -1,0 +1,11 @@
+<div class="demo-choices" hidden role="group" aria-label="切换手记截图">
+  <button type="button">新版</button>
+  <button type="button">改版前</button>
+</div>
+{{ range $v := slice (slice "new" "新版，标题和插画并排") (slice "old" "改版前，封面只有文字") }}
+  {{ $img := resources.Get (printf "projects/%s-story.webp" (index $v 0)) }}
+  <div data-case>
+    <img class="demo-screen" src="{{ $img.RelPermalink }}" alt="小车手记{{ index $v 1 }}" width="{{ $img.Width }}" height="{{ $img.Height }}" loading="lazy">
+    <small>{{ index $v 1 }}。两张截图取自这次排版调整前后，点图能放大。</small>
+  </div>
+{{ end }}

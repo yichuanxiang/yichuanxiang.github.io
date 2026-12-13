@@ -7,7 +7,7 @@
     <a href="{{ "tags/" | relURL }}">按主题</a>
     <a href="{{ "posts/" | relURL }}">所有手记 →</a>
   </nav>
-  {{ range $pages.GroupByPublishDate "2006" }}
+  {{ range $pages.GroupByDate "2006" }}
     {{- $year := .Key -}}
     <section class="archive-volume">
       <h2 id="{{ $year }}"><a href="#{{ $year }}">{{ $year }}</a><span>{{ len .Pages }} 篇</span></h2>

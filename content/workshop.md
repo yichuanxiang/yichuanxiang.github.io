@@ -3,6 +3,6 @@ title: "折腾"
 layout: "station"
 station: "workshop"
 url: "/workshop/"
-description: "旧设备、家庭服务器、网络和这个博客的搭建记录。"
+description: "从机械臂到旧平板，记下动手试过的办法。"
 hideMeta: true
 ---

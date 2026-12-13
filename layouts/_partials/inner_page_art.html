@@ -1,9 +1,10 @@
 {{- /* One source per story. Keep thumbnail and chapter opening crops in sync. */ -}}
 {{- $page := .page -}}
+{{- $size := .size | default "cover" -}}
 {{- $choice := .art | default "" -}}
 {{- $alt := .alt | default "" -}}
 {{- with $page -}}
-  {{- if eq $.size "cover" -}}
+  {{- if eq $size "cover" -}}
     {{- $choice = $choice | default .Params.cover.image | default .Params.thumbnail | default "" -}}
   {{- else -}}
     {{- $choice = $choice | default .Params.thumbnail | default .Params.cover.image | default "" -}}
@@ -24,7 +25,6 @@
   {{- $img = resources.Get "article-art/botan-ep12-4.webp" -}}
   {{- $alt = "书架旁的插画" -}}
 {{- end -}}
-{{- $size := .size | default "cover" -}}
 {{- $isCover := eq $size "cover" -}}
 {{- $isLarge := or $isCover (eq $size "section") -}}
 {{- $specs := dict "tiny" "200x140 webp q78" "thumb" "480x320 webp q82" "shelf" "760x530 webp q84" "section" "1160x760 webp q83" "cover" "1200x820 webp q85" -}}

@@ -1,0 +1,82 @@
+[
+  {
+    "time": "22:39:20",
+    "state": "imu",
+    "caption": "惯性数据已滞后 0.39 秒"
+  },
+  {
+    "time": "22:39:48",
+    "state": "arrival",
+    "caption": "报告到达"
+  },
+  {
+    "time": "22:39:57",
+    "state": "arrival",
+    "caption": "报告到达"
+  },
+  {
+    "time": "22:40:11",
+    "state": "location",
+    "caption": "定位修正触发停车"
+  },
+  {
+    "time": "22:40:43",
+    "state": "imu",
+    "caption": "停止输出 0.5 秒后，惯性数据仍未恢复"
+  },
+  {
+    "time": "22:40:47",
+    "state": "location",
+    "caption": "定位修正触发停车"
+  },
+  {
+    "time": "22:40:58",
+    "state": "imu",
+    "caption": "停止输出 0.5 秒后，惯性数据仍未恢复"
+  },
+  {
+    "time": "22:41:06",
+    "state": "arrival",
+    "caption": "报告到达"
+  },
+  {
+    "time": "22:41:15",
+    "state": "location",
+    "caption": "定位修正触发停车"
+  },
+  {
+    "time": "22:42:59",
+    "state": "location",
+    "caption": "定位修正触发停车"
+  },
+  {
+    "time": "22:43:11",
+    "state": "arrival",
+    "caption": "报告到达"
+  },
+  {
+    "time": "22:43:23",
+    "state": "arrival",
+    "caption": "报告到达"
+  },
+  {
+    "time": "22:43:31",
+    "state": "location",
+    "caption": "定位修正触发停车"
+  },
+  {
+    "time": "22:43:39",
+    "state": "location",
+    "caption": "定位修正触发停车"
+  },
+  {
+    "time": "22:43:51",
+    "state": "location",
+    "caption": "定位修正触发停车"
+  },
+  {
+    "time": "22:43:58",
+    "state": "arrival",
+    "caption": "报告到达"
+  }
+]

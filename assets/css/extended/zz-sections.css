@@ -189,7 +189,7 @@ body .main > :is(.search-page,.explore-page[data-corner="guestbook"],.explore-pa
 .about-album h2 { font-size: 1.35rem; }
 .about-album h2 svg { flex-shrink: 0; color: var(--wine); }
 .about-album a { color: var(--wine); font-size: .85rem; white-space: nowrap; }
-.about-prints { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 1rem; align-items: center; }
+.about-prints { display: grid; padding-inline: .25rem; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 1rem; align-items: center; }
 .about-prints img {
   display: block; width: 100%; height: auto; padding: .4rem; border: 1px solid var(--line);
   background: var(--paper-raised); border-radius: .45rem; box-shadow: 1px 5px 12px var(--shadow);
@@ -279,7 +279,7 @@ html.journal-embedded .section-copy h1::before { display: none; }
   }
   .station-note-list .station-row-tags a { font-size: .78rem; line-height: 2.1; }
   .station-note-list .station-save {
-    grid-area: 4 / 2 / 5 / 3; justify-self: end; margin: -.4rem -.32rem -.25rem 0;
+    grid-area: 4 / 2 / 5 / 3; justify-self: end; margin: -.4rem 0 -.25rem;
   }
   .station-note-list .station-save svg { width: 1.18rem; height: 1.18rem; }
   .station-page .explore-toolbar { gap: .45rem; margin-block: 1.13rem; }

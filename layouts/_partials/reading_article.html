@@ -4,7 +4,11 @@
   <header class="post-header story-heading{{ if not $hasCover }} story-heading--plain{{ end }}">
     <div class="story-intro">
       <nav class="story-path" aria-label="文章位置">
-        <a href="{{ "posts/" | relURL }}">{{ partial "station_icon.html" "book" }}手记</a>
+        {{ if .Params.projectGroup }}
+          <a href="{{ "projects/" | relURL }}#{{ .Params.projectGroup }}">{{ partial "station_icon.html" "book" }}项目</a>
+        {{ else }}
+          <a href="{{ "posts/" | relURL }}">{{ partial "station_icon.html" "book" }}手记</a>
+        {{ end }}
         {{ range first 1 (.GetTerms "tags") }}
           <span aria-hidden="true">/</span><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
         {{ end }}
@@ -75,3 +79,7 @@
   {{ end }}
   {{ if .Param "comments" }}{{ partial "comments.html" . }}{{ end }}
 </article>
+{{- if .HasShortcode "project-demo" }}
+  {{ $demoJS := resources.Get "js/project-demos.js" | minify | fingerprint }}
+  <script defer src="{{ $demoJS.RelPermalink }}"></script>
+{{- end }}

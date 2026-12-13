@@ -14,9 +14,10 @@
   {{ partial "section_heading.html" (dict "page" . "key" $kind) }}
   <nav class="station-page-nav" aria-label="小站分区">
     <a href="{{ "posts/" | relURL }}" {{ if eq $kind "notes" }}aria-current="page"{{ end }}>所有手记</a>
-    <a href="{{ "workshop/" | relURL }}" {{ if eq $kind "workshop" }}aria-current="page"{{ end }}>技术折腾</a>
+    <a href="{{ "projects/" | relURL }}">项目</a>
+    <a href="{{ "workshop/" | relURL }}" {{ if eq $kind "workshop" }}aria-current="page"{{ end }}>折腾</a>
     <a href="{{ "reading/" | relURL }}" {{ if eq $kind "reading" }}aria-current="page"{{ end }}>阅读清单 <span class="station-saved-count">0</span></a>
-    <a href="{{ "search/" | relURL }}">搜一搜 {{ partial "station_icon.html" "search" }}</a>
+    <a href="{{ "search/" | relURL }}">搜索 {{ partial "station_icon.html" "search" }}</a>
   </nav>
   {{ if eq $kind "reading" }}
   <p class="station-local-note">收藏保存在当前浏览器，方便下次回来继续看。</p>

@@ -1,0 +1,9 @@
+<div class="pose-row">
+  {{ range $i, $description := slice "站定横挥" "双手上举" "身体倒转" "贴地前滑" "握剑的手甲" }}
+    {{ $icon := resources.Get (printf "projects/pose-%d.webp" $i) }}
+    <div><img src="{{ $icon.RelPermalink }}" alt="{{ $description }}" data-journal-decoration width="64" height="64" loading="lazy"><small>{{ add $i 1 }}</small></div>
+  {{ end }}
+</div>
+<details class="demo-answer"><summary>揭开招式名</summary>
+  <ol><li>初临大气</li><li>大气之翼</li><li>劈砍大气</li><li>妖精之舞，贴地滑行的就是这一个</li><li>普通攻击</li></ol>
+</details>

@@ -2,5 +2,5 @@
 title: "手记"
 layout: "station"
 aliases: ["/page/2/"]
-description: "服务器、网络、生活与一些喜欢的事。"
+description: "小车、游戏、实验笔记，还有平时用的小工具。"
 ---

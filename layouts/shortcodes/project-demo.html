@@ -1,0 +1,8 @@
+{{- $demo := .Get 0 -}}
+<div class="field-demo field-{{ $demo }}" data-field-demo="{{ $demo }}">
+  {{ if in (slice "math" "depth") $demo }}
+    {{ partial "demos/pairs.html" $demo }}
+  {{ else }}
+    {{ partial (printf "demos/%s.html" $demo) .Page }}
+  {{ end }}
+</div>

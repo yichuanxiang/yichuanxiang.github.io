@@ -1,0 +1,35 @@
+{{ define "main" }}
+{{- $posts := where site.RegularPages "Section" "posts" -}}
+<section class="station-page project-shelf">
+  {{ partial "section_heading.html" (dict "page" . "key" "projects") }}
+  <nav class="project-index" aria-label="项目分类">
+    {{ range hugo.Data.project_groups }}
+      <a href="#{{ .id }}">{{ .title }}</a>
+    {{ end }}
+  </nav>
+  {{ range hugo.Data.project_groups }}
+    {{ $group := where $posts "Params.projectGroup" .id }}
+    <section class="project-chapter" aria-labelledby="{{ .id }}">
+      <h2 id="{{ .id }}">{{ .title }}</h2>
+      <div class="project-grid">
+        {{ range $group.ByDate.Reverse }}
+          <article>
+            <a href="{{ .RelPermalink }}">
+              {{ partial "inner_page_art.html" (dict "page" . "size" "thumb" "position" .Params.cover.position) }}
+              <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+              <h3>{{ partial "story_title.html" . }}</h3>
+            </a>
+          </article>
+        {{ end }}
+      </div>
+      {{ with site.GetPage (printf "/posts/%s" .more) }}
+        <a class="project-older" href="{{ .RelPermalink }}"><span>以前写过</span>{{ .Title }} →</a>
+      {{ end }}
+    </section>
+  {{ end }}
+  <footer class="project-end">
+    <a href="{{ "posts/" | relURL }}">所有手记 →</a>
+    <a href="#top">回到顶部 ↑</a>
+  </footer>
+</section>
+{{ end }}

@@ -1,5 +1,5 @@
-{{- $filters := slice "all" "游戏" "机器人" "随笔" "笔记" "服务器" "网络" "博客" "软件开发" "电力电子" -}}
-{{- if eq . "workshop" -}}{{- $filters = complement (slice "随笔" "笔记") $filters -}}{{- end -}}
+{{- $filters := slice "all" "游戏" "机器人" "AI" "硬件" "画画" "随笔" "笔记" "服务器" "网络" "博客" "软件开发" "电力电子" -}}
+{{- if eq . "workshop" -}}{{- $filters = complement (slice "笔记" "AI") $filters -}}{{- end -}}
 {{- $labels := dict "all" "全部" "随笔" "生活随笔" "笔记" "学习笔记" -}}
 <div class="station-filters" role="group" aria-label="按主题筛选手记">
   {{- range $i, $id := $filters }}

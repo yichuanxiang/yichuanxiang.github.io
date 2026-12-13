@@ -1,0 +1,34 @@
+<div class="demo-title">让数字钟跨过十二点</div>
+<div class="demo-clock-face" aria-live="polite" aria-atomic="true">
+  <div class="demo-clock-text"><time datetime="11:59:59">11:59:59</time><b data-meridiem>A</b></div>
+  <svg class="demo-segments" viewBox="0 0 272 54" aria-hidden="true" hidden>
+    <defs>
+      {{- /* Seven segments in a,b,c,d,e,f,g order, plus a blank for 24-hour mode. */ -}}
+      {{ $segments := slice
+        "M4 3 6 1H24L26 3 24 5H6Z"
+        "M27 4 29 6V23L27 25 25 23V6Z"
+        "M27 29 29 31V48L27 50 25 48V31Z"
+        "M4 51 6 49H24L26 51 24 53H6Z"
+        "M3 29 5 31V48L3 50 1 48V31Z"
+        "M3 4 5 6V23L3 25 1 23V6Z"
+        "M4 27 6 25H24L26 27 24 29H6Z" }}
+      {{ range $glyph, $bits := dict "0" "abcdef" "1" "bc" "2" "abdeg" "3" "abcdg" "4" "bcfg" "5" "acdfg" "6" "acdefg" "7" "abc" "8" "abcdefg" "9" "abcdfg" "A" "abcefg" "P" "abefg" "off" "" }}
+        <g id="time-{{ $glyph }}">
+          {{ range $i,$segment := $segments }}
+            <path d="{{ $segment }}"{{ if not (in $bits (printf "%c" (add 97 $i))) }} opacity=".08"{{ end }}/>
+          {{ end }}
+        </g>
+      {{ end }}
+    </defs>
+    {{ range slice 0 34 80 114 160 194 242 }}<use x="{{ . }}" href="#time-off"/>{{ end }}
+    {{ range slice 71 151 }}<circle cx="{{ . }}" cy="18" r="2.4"/><circle cx="{{ . }}" cy="36" r="2.4"/>{{ end }}
+  </svg>
+  <span data-alarm>闹钟设在正午 · 等待中</span>
+</div>
+<div class="demo-choices" hidden role="group" aria-label="控制数字钟">
+  <button type="button" data-tick>走一秒</button>
+  <button type="button" data-format>切到 24 小时制</button>
+  <button type="button" data-reset="23">午夜前一秒</button>
+  <button type="button" data-reset="11">正午前一秒</button>
+</div>
+<small>网页按项目逻辑演示，A 代表上午，P 代表下午。正午指示灯亮五个节拍，午夜保持熄灭。</small>

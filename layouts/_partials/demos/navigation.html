@@ -1,0 +1,23 @@
+{{ $stops := hugo.Data.robot_stops }}
+<div class="demo-title">{{ len $stops }} 次停车，按时间从左到右排列</div>
+<div class="stop-sequence" role="list" aria-label="停车记录">
+  {{ range $log := $stops }}
+    <span role="listitem" class="stop-{{ $log.state }}" title="{{ $log.time }} · {{ $log.caption }}">
+      <span aria-hidden="true">{{ if eq $log.state "arrival" }}✓{{ else if eq $log.state "imu" }}i{{ else }}↗{{ end }}</span>
+      <span class="demo-sr">{{ $log.time }} {{ $log.caption }}</span>
+    </span>
+  {{ end }}
+</div>
+<div class="stop-key">
+  <span><b class="stop-arrival">✓</b>报告到达 {{ len (where $stops "state" "arrival") }}</span>
+  <span><b class="stop-location">↗</b>定位修正 {{ len (where $stops "state" "location") }}</span>
+  <span><b class="stop-imu">i</b>惯性数据 {{ len (where $stops "state" "imu") }}</span>
+</div>
+<details class="demo-answer">
+  <summary>逐条看时间和原因</summary>
+  <ol class="stop-list">
+    {{ range $stops }}
+      <li><time>{{ .time }}</time> {{ .caption }}</li>
+    {{ end }}
+  </ol>
+</details>

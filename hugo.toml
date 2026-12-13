@@ -30,7 +30,7 @@ enableRobotsTXT = true
   home = ["HTML", "RSS", "JSON"]
 
 [params]
-  description = "记录生活、灵感、技术与喜欢的事。"
+  description = "仪传祥的个人博客。这里有小车和机械臂的试车记录、课堂实验、游戏与画画，还有和 Codex 一起做的小工具。"
   defaultTheme = "auto"
   mainSections = ["posts"]
   DateFormat = "2006年1月2日"
@@ -74,10 +74,16 @@ enableRobotsTXT = true
   weight = 2
 
 [[menu.main]]
+  identifier = "projects"
+  name = "项目"
+  url = "/projects/"
+  weight = 3
+
+[[menu.main]]
   identifier = "workshop"
   name = "折腾"
   url = "/workshop/"
-  weight = 3
+  weight = 5
 
 [[menu.main]]
   identifier = "reading"

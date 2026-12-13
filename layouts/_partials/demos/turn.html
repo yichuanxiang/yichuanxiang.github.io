@@ -1,0 +1,18 @@
+<div class="demo-title">换一下这一回合的出手顺序</div>
+<div class="demo-choices" hidden role="group" aria-label="查看不同顺序的伤害">
+  <button type="button">辅助在前</button>
+  <button type="button">输出在前</button>
+  <button type="button">只打十字斩</button>
+</div>
+{{ range $i, $step := slice
+  (slice "兴奋剂 → 十字斩" "8,800" "13" "加攻已生效，比单独出招多 4,290。")
+  (slice "十字斩 → 兴奋剂" "4,510" "13" "辅助晚了一步，这一下没有吃到加攻。")
+  (slice "十字斩" "4,510" "20" "伤害和先输出一样，省下 7 点辅助 SP。") }}
+  <div data-case>
+    <div class="demo-readout">{{ index $step 0 }}<span>辅助 {{ index $step 2 }} SP　输出 14 SP</span></div>
+    <div class="demo-damage"><strong>{{ index $step 1 }}</strong> 模拟伤害</div>
+    <div class="demo-meter hit-{{ $i }}" aria-hidden="true"><span></span></div>
+    <div class="demo-explain">{{ index $step 3 }}</div>
+  </div>
+{{ end }}
+<small>本地模拟器的固定测试结果。两人起手各有 20 SP，图中列出剩余点数。</small>

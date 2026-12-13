@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f4e9">
+  <title>鳄鱼的兜风日记</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f7f4e9;
+      --ink: #263e32;
+      --muted: #69776b;
+      --line: #d8decd;
+      --orange: #e5784a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid var(--orange);
+      outline-offset: 5px;
+    }
+    .page { max-width: 1240px; margin: auto; padding: 0 48px; }
+    header {
+      height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand svg { width: 40px; height: 32px; }
+    .brand span { font-size: 15px; font-weight: 800; letter-spacing: 2px; }
+    .edition { color: var(--ink); font-size: 12px; letter-spacing: 1px; padding: 14px 0; text-decoration: none; }
+    .edition:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .intro {
+      padding-top: 42px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .eyebrow { margin: 0 0 13px; font-size: 10px; letter-spacing: 2.5px; color: var(--muted); }
+    h1 { margin: 0; font-size: clamp(30px, 4vw, 48px); line-height: 1.3; letter-spacing: -1.5px; font-weight: 750; }
+    h1 span { display: inline-block; color: #658466; }
+    .intro-note { margin: 0 0 4px; font-size: 13px; line-height: 2; color: var(--muted); }
+    .scene { position: relative; margin: 8px -32px 0; }
+    #landscape { display: block; width: 100%; height: auto; overflow: hidden; }
+    .scene-caption {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      padding: 0 32px;
+      margin: -10px 0 27px;
+    }
+    .controls {
+      min-height: 97px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+    }
+    .actions { display: flex; align-items: center; gap: 12px; }
+    .control-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 46px;
+      border-radius: 30px;
+      padding: 0 23px;
+      border: 1px solid var(--ink);
+      cursor: pointer;
+      font-size: 12px;
+      letter-spacing: 1px;
+      transition: background .18s, transform .18s;
+    }
+    .control-button:hover { transform: translateY(-2px); }
+    .control-button:active { transform: translateY(1px); }
+    .control-button svg { width: 16px; height: 16px; flex-shrink: 0; }
+    #toggle { color: var(--paper); background: var(--ink); min-width: 130px; }
+    #toggle:hover { background: #405b46; }
+    #bell { background: transparent; color: var(--ink); }
+    #bell:hover { background: #eaeede; }
+    .speed { display: flex; align-items: center; gap: 16px; }
+    .speed label { font-size: 12px; }
+    .slider-wrap { display: flex; align-items: center; gap: 12px; }
+    input[type="range"] { width: 135px; height: 24px; margin: 0; accent-color: #668969; cursor: pointer; }
+    output { width: 37px; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); }
+    footer { display: flex; justify-content: space-between; padding: 23px 0 28px; gap: 16px; }
+    footer p { margin: 0; font-size: 10px; color: var(--muted); letter-spacing: 1px; line-height: 1.8; }
+    .live-dot { display: inline-block; height: 5px; width: 5px; border-radius: 50%; background: #74926b; margin: 0 6px 2px 0; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+    #bell-note { opacity: 0; transition: opacity .15s; }
+    #bell-note.visible { opacity: 1; }
+    .paused .live-dot { background: #b39a69; }
+    @media (min-width: 1400px) { .page { padding-top: 12px; } }
+    @media (max-width: 700px) {
+      .page { padding: 0 24px; }
+      header { height: 78px; }
+      .brand span { font-size: 12px; letter-spacing: 1.5px; }
+      .edition { font-size: 12px; }
+      .intro { padding-top: 32px; }
+      .intro-note { display: none; }
+      h1 { font-size: 34px; letter-spacing: -1px; }
+      .scene { margin: 5px -24px 0; }
+      .scene-caption { padding: 0 24px; margin: 0 0 25px; font-size: 8px; letter-spacing: 1px; }
+      .controls { flex-wrap: wrap; justify-content: center; padding: 21px 0; gap: 20px; }
+      .actions { width: 100%; justify-content: center; }
+      .speed { gap: 20px; }
+      input[type="range"] { width: 150px; }
+      footer { padding-top: 20px; }
+      footer p { font-size: 9px; letter-spacing: .3px; }
+      footer p:last-child { text-align: right; max-width: 150px; }
+    }
+    @media (max-width: 360px) {
+      .page { padding: 0 18px; }
+      h1 { font-size: 29px; }
+      .scene { margin-inline: -18px; }
+      .scene-caption { padding-inline: 18px; }
+      .edition { letter-spacing: 0; }
+      .control-button { padding: 0 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 48 36" aria-hidden="true">
+          <path d="M5 25V17Q5 10 12 10L15 5 20 10H32Q43 10 43 19V25Q26 32 5 25Z" fill="#7f9e69" stroke="#263e32" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="17" cy="15" r="2" fill="#263e32"/><path d="M26 23H42" stroke="#263e32" stroke-width="2" stroke-linecap="round"/>
+          <path d="M29 23L32 27 35 23" fill="#f7f4e9"/>
+        </svg>
+        <span>CROC & ROLL</span>
+      </div>
+      <a class="edition" href="/posts/crocodile-bike/">← 回到手记</a>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="title">
+        <div>
+          <p class="eyebrow">A LITTLE RIDE, A LOVELY DAY</p>
+          <h1 id="title">风很舒服，<span>鳄鱼在兜风。</span></h1>
+        </div>
+        <p class="intro-note">今天没有目的地。<br>踩着踏板，让烦恼晚点追上来。</p>
+      </section>
+
+      <div class="scene">
+        <svg id="landscape" viewBox="0 0 1100 540" role="img" aria-labelledby="scene-title scene-description">
+          <title id="scene-title">一只绿色鳄鱼骑着橙色自行车穿过郊野</title>
+          <desc id="scene-description">鳄鱼戴着小头盔和橙色围巾，双脚交替蹬踏，车轮持续转动。远山、树木与路边花草缓缓掠过。</desc>
+          <defs>
+            <pattern id="paper-grain" width="7" height="7" patternUnits="userSpaceOnUse">
+              <circle cx="1" cy="3" r=".6" fill="#748166" opacity=".09"/>
+              <circle cx="5" cy="6" r=".5" fill="#748166" opacity=".07"/>
+            </pattern>
+            <g id="cloud-shape" fill="#fffdf6">
+              <path d="M0 22C-2 9 10 2 21 7 28-9 52-4 55 10 72 4 86 13 84 24Z"/>
+            </g>
+            <g id="tree-shape" stroke="#496147" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M0 0V-88" fill="none"/>
+              <path d="M0-37C-36-26-50-52-33-69-47-93-27-117-8-109 2-132 29-118 28-99 52-95 53-66 32-59 39-36 18-25 0-37Z" fill="#a9bc8c"/>
+              <path d="M0-5V-87M0-52-18-70M0-66 16-83" fill="none"/>
+            </g>
+            <g id="grass" fill="none" stroke="#8eaa76" stroke-width="2.5" stroke-linecap="round">
+              <path d="M0 0-5-12M0 0 2-17M0 0 9-9"/>
+            </g>
+            <g id="flower">
+              <path d="M0 0V-29M0-9Q-12-18-13-11Q-8-5 0-9" fill="#93a76f" stroke="#72885e" stroke-width="2"/>
+              <g fill="#f2bd6c"><ellipse cy="-34" rx="4" ry="7"/><ellipse cy="-24" rx="4" ry="7"/><ellipse cx="-5" cy="-29" rx="7" ry="4"/><ellipse cx="5" cy="-29" rx="7" ry="4"/></g>
+              <circle cy="-29" r="3.5" fill="#b67c48"/>
+            </g>
+            <g id="wheel">
+              <circle r="81" fill="#f7f4e9" stroke="#293d35" stroke-width="9"/>
+              <circle r="72" fill="none" stroke="#b7bda7" stroke-width="2"/>
+              <g stroke="#acb4a1" stroke-width="1.6">
+                <path d="M0-71V71M-71 0H71M-50-50 50 50M-50 50 50-50M-27-66 27 66M-66-27 66 27M-66 27 66-27M-27 66 27-66"/>
+              </g>
+              <circle r="7" fill="#293d35"/>
+              <path d="M41-58 48-52" stroke="#e7a453" stroke-width="5" stroke-linecap="round"/>
+            </g>
+            <g id="shoe" stroke="#294433" stroke-width="2.5" stroke-linejoin="round">
+              <path d="M-13-11H3Q8-3 21-3Q30-2 30 7H-16Z" fill="#f9efcf"/>
+              <path d="M-15 4H28M4-5 0 0M11-3 7 1" fill="none"/>
+            </g>
+          </defs>
+
+          <circle cx="854" cy="112" r="48" fill="#edbf6c"/>
+          <circle cx="854" cy="112" r="60" fill="none" stroke="#eac88a" stroke-width="1" stroke-dasharray="2 8"/>
+          <g id="clouds"><use href="#cloud-shape" x="158" y="95"/><use href="#cloud-shape" transform="translate(710 61) scale(.7)"/><use href="#cloud-shape" transform="translate(991 173) scale(.9)"/></g>
+          <g fill="none" stroke="#6c8167" stroke-width="2" stroke-linecap="round">
+            <path id="bird-one" d="M726 159q9-11 18 0 9-11 18 0"/>
+            <path id="bird-two" d="M781 181q6-8 12 0 6-8 12 0"/>
+          </g>
+
+          <g id="hills-far" fill="#dce3c9">
+            <path id="hill-tile" d="M0 367Q140 193 301 334Q455 223 638 339Q815 197 1000 367V470H0Z"/>
+            <use href="#hill-tile" x="1000"/>
+            <use href="#hill-tile" x="2000"/>
+          </g>
+          <g id="hills-near" fill="#c4d3ac">
+            <path id="near-tile" d="M0 393Q180 309 376 392Q518 326 715 389Q860 314 1000 393V477H0Z"/>
+            <use href="#near-tile" x="1000"/>
+            <use href="#near-tile" x="2000"/>
+          </g>
+          <g id="trees">
+            <g id="tree-tile">
+              <use href="#tree-shape" transform="translate(167 397) scale(.85)"/>
+              <use href="#tree-shape" transform="translate(935 409) scale(1.12)"/>
+              <use href="#tree-shape" transform="translate(1002 401) scale(.7)"/>
+              <path d="M79 405H242M870 418H1020" stroke="#aabf95" stroke-width="3" stroke-linecap="round"/>
+            </g>
+            <use href="#tree-tile" x="1100"/>
+          </g>
+          <path d="M0 438Q230 418 470 437T1100 431V540H0Z" fill="#e8e5ce"/>
+          <path d="M0 454Q340 445 600 454T1100 449" fill="none" stroke="#c6cdb2" stroke-width="2"/>
+          <g id="road" stroke="#f9f6e9" stroke-width="3" stroke-linecap="round">
+            <path id="road-tile" d="M30 498h45m95-16h25m110 28h59m111-25h33m115 16h55m96-22h28m120 22h62m125-14h30"/>
+            <use href="#road-tile" x="1100"/>
+          </g>
+          <ellipse id="bike-shadow" cx="509" cy="492" rx="216" ry="10" fill="#61775b" opacity=".12"/>
+
+          <!-- Both pedals, legs and wheels share one animation clock. -->
+          <g id="far-leg" stroke-linecap="round" stroke-linejoin="round">
+            <path id="far-leg-outline" d="M454 299 505 349 469 408" fill="none" stroke="#294433" stroke-width="27"/>
+            <path id="far-leg-fill" d="M454 299 505 349 469 408" fill="none" stroke="#75965e" stroke-width="21"/>
+            <use id="far-shoe" href="#shoe" transform="translate(469 408)"/>
+          </g>
+
+          <g id="bicycle">
+            <g transform="translate(360 407)"><use id="back-wheel" href="#wheel"/></g>
+            <g transform="translate(658 407)"><use id="front-wheel" href="#wheel"/></g>
+            <path d="M350 317Q360 309 388 316M647 315Q665 311 680 321" fill="none" stroke="#b9bda6" stroke-width="3" stroke-linecap="round"/>
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M360 407 439 310 493 407H360M439 310 604 302 493 407M604 302 658 407" stroke="#294433" stroke-width="11"/>
+              <path d="M360 407 439 310 493 407H360M439 310 604 302 493 407M604 302 658 407" stroke="#e78150" stroke-width="7"/>
+              <path d="M439 310 432 292M604 302 589 257 624 249" stroke="#294433" stroke-width="7"/>
+              <path d="M611 252 630 247" stroke="#a57d4b" stroke-width="9"/>
+              <path d="M372 407Q419 387 493 391Q516 399 508 417Q495 430 371 418Z" stroke="#6f7e67" stroke-width="2"/>
+            </g>
+            <path d="M414 286Q434 283 451 290Q458 295 448 299L416 297Q403 293 414 286Z" fill="#364d3c"/>
+            <circle cx="493" cy="407" r="18" fill="#f1cf8d" stroke="#294433" stroke-width="3"/>
+            <g id="crank" transform="translate(493 407)">
+              <path d="M-24 0H24" stroke="#344b3c" stroke-width="5"/>
+              <circle r="4" fill="#344b3c"/>
+            </g>
+            <path id="far-pedal" d="M457 415h24" stroke="#344b3c" stroke-width="5" stroke-linecap="round"/>
+            <path id="near-pedal" d="M505 415h24" stroke="#344b3c" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="613" cy="244" r="7" fill="#efc86f" stroke="#294433" stroke-width="2"/>
+            <path d="M620 263Q651 279 643 320" fill="none" stroke="#5a6b55" stroke-width="1.5"/>
+          </g>
+
+          <g id="croc-body" stroke="#294433" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M451 278C410 280 383 309 348 295Q313 287 294 262C298 302 321 329 356 331Q419 338 468 306Z" fill="#83a56a"/>
+            <path d="m312 281 3-16 13 27 5-16 14 22 9-15 13 16 10-14 12 11" fill="#577d4e" stroke-width="2"/>
+            <path d="M313 301Q351 327 399 311" fill="none" stroke="#b8ce8c" stroke-width="8"/>
+            <path d="M458 218C482 209 508 223 513 245C512 269 487 287 475 312Q451 329 434 307Q427 270 444 239Z" fill="#83a56a"/>
+            <path d="M492 241Q503 259 472 297Q461 311 447 302Q457 273 469 252Z" fill="#c5d89c" stroke="none"/>
+            <path d="m445 239-9-10 1 25-10-6 5 24-9-4 10 22" fill="#577d4e" stroke-width="2"/>
+            <path d="M499 226C491 213 491 191 509 181Q516 166 534 175Q551 163 565 184L640 189Q662 191 664 207Q671 225 650 235L554 239Q537 252 514 243Z" fill="#83a56a"/>
+            <path d="M550 219Q601 223 657 217L651 232Q604 240 555 234Z" fill="#c5d89c" stroke="none"/>
+            <path d="M550 217Q607 225 658 216" fill="none"/>
+            <path d="m579 221 5 9 6-8m25-1 5 8 5-9m19-1 4 7 5-9" fill="#fff9e9" stroke-width="1.5"/>
+            <path d="M545 211q-4 9 5 13" fill="none" stroke-width="2"/>
+            <ellipse cx="635" cy="201" rx="3" ry="2" fill="#294433" stroke="none"/>
+            <ellipse cx="619" cy="201" rx="2" ry="1.5" fill="#294433" stroke="none"/>
+            <g id="eye" transform="translate(538 187)">
+              <ellipse rx="12" ry="14" fill="#fffbed" stroke-width="2.5"/>
+              <ellipse cx="4" cy="1" rx="4" ry="6" fill="#294433" stroke="none"/>
+              <circle cx="5" cy="-1" r="1.5" fill="#fffbed" stroke="none"/>
+            </g>
+            <ellipse cx="533" cy="215" rx="8" ry="4" fill="#d0a06c" opacity=".7" stroke="none"/>
+            <g fill="#5d8752" stroke="none"><circle cx="477" cy="242" r="3"/><circle cx="465" cy="251" r="2"/><circle cx="473" cy="258" r="2.5"/><circle cx="349" cy="309" r="2.5"/></g>
+            <!-- A little helmet and a wind-blown scarf. -->
+            <path d="M502 180Q500 156 524 153Q547 149 554 172L529 171 519 182Z" fill="#e7a15c"/>
+            <path d="M514 161 512 170M525 158 524 167M536 159 539 166" fill="none" stroke="#b46f3d" stroke-width="2.5"/>
+            <path d="M514 183 512 212 526 227" fill="none" stroke-width="2"/>
+            <path d="M498 230Q507 240 520 240L510 251Q496 250 487 240Z" fill="#e78150"/>
+            <path id="scarf" d="M493 238Q466 220 437 235L415 227 420 243Q459 250 493 244Z" fill="#e78150" stroke-width="2.5"/>
+            <path d="M495 252Q514 275 543 270L605 259" fill="none" stroke="#294433" stroke-width="19"/>
+            <path d="M495 252Q514 275 543 270L605 259" fill="none" stroke="#83a56a" stroke-width="13"/>
+            <path d="M601 258q15-7 16 2t-13 7M609 258l1 5" fill="#83a56a" stroke-width="2.5"/>
+          </g>
+
+          <g id="near-leg" stroke-linecap="round" stroke-linejoin="round">
+            <path id="near-leg-outline" d="M454 299 530 345 517 407" fill="none" stroke="#294433" stroke-width="29"/>
+            <path id="near-leg-fill" d="M454 299 530 345 517 407" fill="none" stroke="#8aab70" stroke-width="23"/>
+            <use id="near-shoe" href="#shoe" transform="translate(517 407)"/>
+          </g>
+
+          <g id="speed-lines" fill="none" stroke="#8a9b78" stroke-width="2" stroke-linecap="round">
+            <path d="M281 208h35M264 227h38M282 246h20"/>
+          </g>
+          <g id="bell-note" transform="translate(666 241)">
+            <path d="M0-22q10-6 22 0l-1 27q-11 8-21 0Z" fill="#fffbed" stroke="#d8bb80" stroke-width="1.5"/>
+            <path d="M-4-7-13-2-3-1" fill="#fffbed" stroke="#d8bb80" stroke-width="1.5" stroke-linejoin="round"/>
+            <text x="11" y="-3" text-anchor="middle" fill="#9a693c" font-size="13" font-family="Microsoft YaHei, sans-serif">叮</text>
+          </g>
+
+          <g id="plants">
+            <g id="plant-tile">
+              <use href="#grass" x="77" y="469"/><use href="#grass" x="220" y="503"/>
+              <use href="#grass" x="791" y="472"/><use href="#grass" x="1030" y="503"/>
+              <use href="#flower" transform="translate(103 484) scale(.8)"/>
+              <use href="#flower" transform="translate(855 507)"/>
+              <use href="#flower" transform="translate(882 507) scale(.7)"/>
+              <path d="M193 459h15m507 50h14m265-45h13" stroke="#b9c1a1" stroke-width="2" stroke-linecap="round"/>
+            </g>
+            <use href="#plant-tile" x="1100"/>
+          </g>
+          <rect width="1100" height="540" fill="url(#paper-grain)" pointer-events="none"/>
+        </svg>
+        <div class="scene-caption"><span>THE SLOW LIFE CYCLING CLUB</span><span>沿途皆是好风景 ↗</span></div>
+      </div>
+
+      <section class="controls" aria-label="骑行控制">
+        <div class="actions">
+          <button class="control-button" id="toggle" type="button" aria-label="暂停骑行">
+            <svg id="pause-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 4v8M11 4v8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+            <span id="toggle-label">歇一会儿</span>
+          </button>
+          <button class="control-button" id="bell" type="button">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h12l-1.5-3V7a4.5 4.5 0 0 0-9 0v3ZM8 16q2 2 4 0M10 1V0"/></svg>
+            按个车铃
+          </button>
+        </div>
+        <div class="speed">
+          <label for="speed">骑行速度</label>
+          <div class="slider-wrap"><input id="speed" type="range" min="0.5" max="2" step="0.1" value="1" aria-valuetext="1.0 倍"><output id="speed-value" for="speed">1.0×</output></div>
+        </div>
+      </section>
+      <p class="sr-only" id="announcement" role="status" aria-live="polite"></p>
+    </main>
+    <footer>
+      <p><span class="live-dot"></span><span id="ride-state">正在收集沿途的风</span></p>
+      <p>偶尔慢下来，也是一种前进。</p>
+    </footer>
+    <noscript><p>启用 JavaScript 后，鳄鱼就会开始骑车。当前显示静态插画。</p></noscript>
+  </div>
+  <script>
+    (() => {
+      'use strict';
+      const get = id => document.getElementById(id);
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const narrowScreen = window.matchMedia('(max-width: 700px)');
+      const toggle = get('toggle');
+      const slider = get('speed');
+      let running = !reducedMotion.matches;
+      let speed = Number(slider.value);
+      let elapsed = 0;
+      let previousTime = null;
+      let frameId = null;
+      let audioContext;
+      let bellTimer;
+
+      // Solve two connected leg segments so each foot stays on its pedal.
+      function drawLeg(side, phase, bob) {
+        const hip = { x: 454, y: 300 + bob };
+        const foot = { x: 493 + 24 * Math.cos(phase), y: 407 + 24 * Math.sin(phase) };
+        const dx = foot.x - hip.x;
+        const dy = foot.y - hip.y;
+        const distance = Math.hypot(dx, dy);
+        const thigh = 79;
+        const shin = 77;
+        const along = (thigh * thigh - shin * shin + distance * distance) / (2 * distance);
+        const bend = Math.sqrt(Math.max(0, thigh * thigh - along * along));
+        const knee = {
+          x: hip.x + along * dx / distance + bend * dy / distance,
+          y: hip.y + along * dy / distance - bend * dx / distance
+        };
+        const path = `M${hip.x} ${hip.y}L${knee.x} ${knee.y}L${foot.x} ${foot.y}`;
+        get(`${side}-leg-outline`).setAttribute('d', path);
+        get(`${side}-leg-fill`).setAttribute('d', path);
+        get(`${side}-shoe`).setAttribute('transform', `translate(${foot.x} ${foot.y}) rotate(${Math.cos(phase) * 7})`);
+        get(`${side}-pedal`).setAttribute('d', `M${foot.x - 12} ${foot.y + 8}h24`);
+      }
+
+      function render() {
+        const phase = elapsed * 3.7;
+        const bob = Math.sin(phase * 2) * 1.5;
+        const wheelAngle = phase * 180 / Math.PI * 0.68;
+        get('back-wheel').setAttribute('transform', `rotate(${wheelAngle})`);
+        get('front-wheel').setAttribute('transform', `rotate(${wheelAngle})`);
+        get('crank').setAttribute('transform', `translate(493 407) rotate(${phase * 180 / Math.PI})`);
+        get('croc-body').setAttribute('transform', `translate(0 ${bob})`);
+        drawLeg('far', phase + Math.PI, bob);
+        drawLeg('near', phase, bob);
+        get('hills-far').setAttribute('transform', `translate(${-elapsed * 5 % 1000} 0)`);
+        get('hills-near').setAttribute('transform', `translate(${-elapsed * 10 % 1000} 0)`);
+        get('trees').setAttribute('transform', `translate(${-elapsed * 22 % 1100} 0)`);
+        get('road').setAttribute('transform', `translate(${-elapsed * 203.8 % 1100} 0)`);
+        get('plants').setAttribute('transform', `translate(${-elapsed * 203.8 % 1100} 0)`);
+        get('clouds').setAttribute('transform', `translate(${Math.sin(elapsed * .05) * 22} 0)`);
+        get('scarf').setAttribute('d', `M493 238Q466 ${220 + Math.sin(phase * 2) * 4} 437 235L415 ${227 + Math.sin(phase * 2 + 1) * 5} 420 243Q459 250 493 244Z`);
+        const blink = elapsed % 5;
+        const eyeScale = blink > 4.8 ? Math.max(.08, Math.abs(blink - 4.9) * 10) : 1;
+        get('eye').setAttribute('transform', `translate(538 187) scale(1 ${eyeScale})`);
+        get('speed-lines').setAttribute('opacity', String(.4 + Math.sin(phase) * .2));
+      }
+
+      function animate(now) {
+        if (!running || document.hidden) { frameId = null; return; }
+        if (previousTime !== null) elapsed += Math.min((now - previousTime) / 1000, .05) * speed;
+        previousTime = now;
+        render();
+        frameId = requestAnimationFrame(animate);
+      }
+
+      function syncPlayback() {
+        document.body.classList.toggle('paused', !running);
+        get('toggle-label').textContent = running ? '歇一会儿' : '继续兜风';
+        toggle.setAttribute('aria-label', running ? '暂停骑行' : '开始骑行');
+        get('pause-icon').innerHTML = running
+          ? '<path d="M5 4v8M11 4v8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>'
+          : '<path d="m5 3 8 5-8 5Z" fill="currentColor"/>';
+        get('ride-state').textContent = running ? '正在收集沿途的风' : '停下来，看看风景';
+        cancelAnimationFrame(frameId);
+        frameId = null;
+        previousTime = null;
+        if (running && !document.hidden) frameId = requestAnimationFrame(animate);
+      }
+
+      toggle.addEventListener('click', () => { running = !running; syncPlayback(); });
+      slider.addEventListener('input', () => {
+        speed = Number(slider.value);
+        get('speed-value').value = `${speed.toFixed(1)}×`;
+        slider.setAttribute('aria-valuetext', `${speed.toFixed(1)} 倍`);
+      });
+
+      get('bell').addEventListener('click', () => {
+        clearTimeout(bellTimer);
+        get('bell-note').classList.add('visible');
+        get('announcement').textContent = '叮叮！鳄鱼向你打了个招呼。';
+        bellTimer = setTimeout(() => {
+          get('bell-note').classList.remove('visible');
+          get('announcement').textContent = '';
+        }, 1400);
+        // Audio is created only after the user presses the bell.
+        try {
+          const Audio = window.AudioContext || window.webkitAudioContext;
+          if (!Audio) return;
+          if (!audioContext) audioContext = new Audio();
+          const play = () => {
+            const start = audioContext.currentTime;
+            [0, .16].forEach(delay => {
+              const oscillator = audioContext.createOscillator();
+              const gain = audioContext.createGain();
+              oscillator.type = 'sine';
+              oscillator.frequency.setValueAtTime(1760, start + delay);
+              oscillator.frequency.exponentialRampToValueAtTime(1200, start + delay + .65);
+              gain.gain.setValueAtTime(0, start + delay);
+              gain.gain.linearRampToValueAtTime(.12, start + delay + .006);
+              gain.gain.exponentialRampToValueAtTime(.001, start + delay + .7);
+              oscillator.connect(gain);
+              gain.connect(audioContext.destination);
+              oscillator.start(start + delay);
+              oscillator.stop(start + delay + .75);
+              oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+            });
+          };
+          audioContext.resume().then(play).catch(() => {});
+        } catch { /* The visual bell remains available when browser audio is unavailable. */ }
+      });
+
+      function resizeScene() {
+        get('landscape').setAttribute('viewBox', narrowScreen.matches ? '240 80 540 470' : '0 0 1100 540');
+      }
+      narrowScreen.addEventListener('change', resizeScene);
+      reducedMotion.addEventListener('change', () => {
+        if (reducedMotion.matches) { running = false; syncPlayback(); }
+      });
+      document.addEventListener('visibilitychange', syncPlayback);
+      resizeScene();
+      render();
+      syncPlayback();
+    })();
+  </script>
+</body>
+</html>

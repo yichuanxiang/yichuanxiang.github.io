@@ -1,0 +1,6 @@
+[
+  { "id": "hardware", "title": "小车与电路", "more": "robot-mapping-navigation-progress" },
+  { "id": "creative", "title": "游戏与画画", "more": "moonlit-tarot-trial" },
+  { "id": "tools", "title": "日常工具", "more": "yiban-xiangqi-assistant" },
+  { "id": "study", "title": "实验与复习", "more": "buck-simulation-comparison" }
+]

@@ -1,0 +1,19 @@
+<div class="demo-title">一次断点续传的测试记录</div>
+<div class="demo-choices" hidden role="group" aria-label="选择传输阶段">
+  <button type="button">中途断开</button>
+  <button type="button">重新连接</button>
+  <button type="button">传输完成</button>
+</div>
+{{ $records := slice
+  (slice "8,388,608" "第 2 段中断" "接收端只确认了第一段。此时共享目录里还看不见新文件。")
+  (slice "8,388,608" "从第 2 段重传" "校验第一段内容，回到上次确认的位置。多出来的临时字节不计入进度。")
+  (slice "17,152,216" "文件已保存" "第二段和最后的 375,000 字节都传完了。同名文件还在，新文件名带有 (1)。")
+}}
+{{ range $i,$r := $records }}
+  <div data-case>
+    <div class="demo-value">{{ index $r 1 }}</div>
+    <div class="demo-meter step-{{ $i }}" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="demo-readout">已确认 {{ index $r 0 }} / 17,152,216 字节</div>
+    <div class="demo-explain">{{ index $r 2 }}</div>
+  </div>
+{{ end }}

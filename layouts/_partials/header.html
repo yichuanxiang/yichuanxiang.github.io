@@ -1,4 +1,4 @@
-{{- $primary := slice "home" "notes" "workshop" "interests" "archive" "about" -}}
+{{- $primary := slice "home" "notes" "projects" "interests" "archive" "about" -}}
 {{- $avatar := (resources.Get (strings.TrimPrefix "/" site.Params.label.icon)).Resize "96x webp q85" -}}
 <header class="header">
   <nav class="header-nav journal-nav" aria-label="主导航">
@@ -10,7 +10,7 @@
     </div>
     <ul id="menu" class="menu">
       {{ range where site.Menus.main "Identifier" "in" $primary }}
-        <li><a href="{{ .URL | relLangURL }}" {{ if eq (.URL | absLangURL) $.Permalink }}aria-current="page"{{ else if and (eq .Identifier "notes") (eq $.Section "posts") }}aria-current="location"{{ end }}>{{ .Name }}</a></li>
+        <li><a href="{{ .URL | relLangURL }}" {{ if eq (.URL | absLangURL) $.Permalink }}aria-current="page"{{ else if and (eq .Identifier (cond (isset $.Params "projectgroup") "projects" "notes")) (eq $.Section "posts") }}aria-current="location"{{ end }}>{{ .Name }}</a></li>
       {{ end }}
     </ul>
     <details class="journal-menu">
