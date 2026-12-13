@@ -1,9 +1,30 @@
 baseURL = "https://yichuanxiang.github.io/"
 languageCode = "zh-CN"
+hasCJKLanguage = true
 defaultContentLanguage = "zh"
 title = "仪传祥的个人博客"
 theme = "PaperMod"
 enableRobotsTXT = true
+
+# 在 Hugo Pipes 中复用静态原图，保留原有图片链接。
+[[module.mounts]]
+  source = "assets"
+  target = "assets"
+[[module.mounts]]
+  source = "static/images"
+  target = "assets/images"
+  files = ["**.jpg", "**.jpeg", "**.png", "**.webp", "thyristor-alpha90/*.png"]
+[[module.mounts]]
+  source = "static/play/tarot/assets"
+  target = "assets/play/tarot/assets"
+  files = ["tarot-hero.webp", "botan-v8/major-17.webp", "botan-v8/major-18.webp", "botan-v8/major-19.webp"]
+[[module.mounts]]
+  source = "static/classroom/buck-comparison/images"
+  target = "assets/classroom/buck-comparison/images"
+  files = ["*.png"]
+
+[markup.goldmark.parser]
+  wrapStandAloneImageWithinParagraph = false
 
 [outputs]
   home = ["HTML", "RSS", "JSON"]

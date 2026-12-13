@@ -1,5 +1,17 @@
-{{ partial "inner_page_art.html" . }}
+<noscript><style>body .station-save, body .station-note-list .station-save { display: none; }</style></noscript>
 <script>
+// A desk frame can be zero pixels wide before it opens. Only an actual
+// load error should switch a responsive preview to its local original.
+document.addEventListener('error', event => {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement)) return;
+  if (image.dataset.full && image.src !== new URL(image.dataset.full, document.baseURI).href) {
+    image.removeAttribute('srcset');
+    image.src = image.dataset.full;
+  } else if (image.classList.contains('journal-art')) {
+    image.hidden = true;
+  }
+}, true);
 if (window.frameElement?.hasAttribute('data-journal-transition-preview')) {
   window.journalTransitionPreview = true;
   document.documentElement.classList.add('journal-transition-preview');
@@ -26,7 +38,7 @@ if (window.self !== window.top && window.frameElement?.hasAttribute('data-journa
     link.href = url.href;
   });
   document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape' && !document.querySelector('.cappu-lightbox.is-open')) {
+    if (!event.defaultPrevented && event.key === 'Escape' && !document.querySelector('dialog[open]')) {
       event.preventDefault(); parent.postMessage({ type: 'journal-close' }, location.origin);
     }
   });

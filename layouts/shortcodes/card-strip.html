@@ -1,0 +1,10 @@
+<figure class="card-strip">
+  <div>
+    {{ range slice (slice "17" "星星") (slice "18" "月亮") (slice "19" "太阳") }}
+      {{ $card := resources.Get (printf "play/tarot/assets/botan-v8/major-%s.webp" (index . 0)) }}
+      {{ $preview := $card.Fit "440x760 webp q84" }}
+      <img src="{{ $preview.RelPermalink }}" width="{{ $preview.Width }}" height="{{ $preview.Height }}" loading="lazy" decoding="async" alt="{{ index . 1 }}牌" data-full="{{ $card.RelPermalink }}">
+    {{ end }}
+  </div>
+  <figcaption>「上伊那牡丹 · 群像」的星星、月亮和太阳</figcaption>
+</figure>

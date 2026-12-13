@@ -1,0 +1,48 @@
+{{- $primary := slice "home" "notes" "workshop" "interests" "archive" "about" -}}
+{{- $avatar := (resources.Get (strings.TrimPrefix "/" site.Params.label.icon)).Resize "96x webp q85" -}}
+<header class="header">
+  <nav class="header-nav journal-nav" aria-label="主导航">
+    <div class="logo">
+      <a href="{{ site.Home.RelPermalink }}" aria-label="{{ site.Title }}" accesskey="h">
+        <img src="{{ $avatar.RelPermalink }}" alt="" width="44" height="44">
+        <span>{{ strings.TrimSuffix "的个人博客" site.Title }}{{ if strings.HasSuffix site.Title "的个人博客" }}<span class="logo-suffix">的个人博客</span>{{ end }}</span>
+      </a>
+    </div>
+    <ul id="menu" class="menu">
+      {{ range where site.Menus.main "Identifier" "in" $primary }}
+        <li><a href="{{ .URL | relLangURL }}" {{ if eq (.URL | absLangURL) $.Permalink }}aria-current="page"{{ else if and (eq .Identifier "notes") (eq $.Section "posts") }}aria-current="location"{{ end }}>{{ .Name }}</a></li>
+      {{ end }}
+    </ul>
+    <details class="journal-menu">
+      <summary aria-label="更多导航">
+        <span>更多</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </summary>
+      <ul>
+        {{ range where site.Menus.main "Identifier" "ne" "search" }}
+          <li {{ if in $primary .Identifier }}class="journal-menu__mobile"{{ end }}>
+            <a href="{{ .URL | relLangURL }}" {{ if eq (.URL | absLangURL) $.Permalink }}aria-current="page"{{ end }}>
+              {{ .Name }}{{ if eq .Identifier "reading" }}<span class="station-saved-count">0</span>{{ end }}{{ if strings.HasPrefix .URL "https://" }} <span aria-hidden="true">↗</span>{{ end }}
+            </a>
+          </li>
+        {{ end }}
+        {{ if not (or .IsHome site.Params.disableScrollToTop) }}
+          <li class="journal-menu__top"><a href="#top">回到顶部<span aria-hidden="true">↑</span></a></li>
+        {{ end }}
+      </ul>
+    </details>
+    <div class="journal-tools">
+      <a href="{{ "search/" | relURL }}" aria-label="站内搜索" title="站内搜索 (Ctrl + K)" accesskey="/">
+        {{ partial "station_icon.html" "search" }}<span>搜索</span>
+      </a>
+      {{ if not site.Params.disableThemeToggle }}
+      <button type="button" id="theme-toggle" class="theme-toggle" accesskey="t" title="切换明暗模式 (Alt + T)" aria-label="切换明暗模式">
+        <svg class="moon" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>
+        <svg class="sun" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg>
+      </button>
+      {{ end }}
+    </div>
+    {{ partial "music_player.html" . }}
+  </nav>
+</header>

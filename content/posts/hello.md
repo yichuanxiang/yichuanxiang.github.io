@@ -4,12 +4,9 @@ date: 2026-08-21T10:00:00+08:00
 description: "第一篇博客"
 tags: ["随笔"]
 cover:
-  image: "/images/scene-29.jpg"
-  alt: "居酒屋里的傍晚"
-  hiddenInSingle: true
+  image: "/article-art/botan-extra-botan-ep06-4.webp"
+  alt: "《上伊那牡丹》围桌小聚"
 ---
-
-![居酒屋里的傍晚](/images/scene-29.jpg)
 
 这是这个博客的第一篇文章。
 

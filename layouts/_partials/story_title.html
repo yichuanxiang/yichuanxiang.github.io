@@ -1,0 +1,9 @@
+{{- /* Keep the two clauses together without changing titles in the feed or search index. */ -}}
+{{- $start := "" -}}
+{{- with .Params.titleBreakBefore -}}
+  {{- if strings.Contains $.Title . -}}{{- $start = index (split $.Title .) 0 -}}{{- end -}}
+{{- end -}}
+{{- if and (not $start) (strings.Contains .Title "：") -}}
+  {{- $start = printf "%s：" (index (split .Title "：") 0) -}}
+{{- end -}}
+{{- if $start -}}<span class="title-first">{{ $start }}</span><span class="title-rest">{{ strings.TrimPrefix $start .Title }}</span>{{- else -}}{{ .Title }}{{- end -}}

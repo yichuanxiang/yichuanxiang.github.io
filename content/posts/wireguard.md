@@ -4,12 +4,9 @@ date: 2026-08-21T11:00:00+08:00
 description: "老内核设备上用 wireguard-go 跑起加密隧道"
 tags: ["网络", "WireGuard"]
 cover:
-  image: "/images/scene-21.jpg"
-  alt: "夜色里的隧道"
-  hiddenInSingle: true
+  image: "/illustrations/tunnel.webp"
+  alt: "蓝色暮光下的隧道插画"
 ---
-
-![夜色里的隧道](/images/scene-21.jpg)
 
 家里的平板服务器用的是 Linux 3.18，内核里没有 WireGuard 模块。我用 `wireguard-go` 在用户态运行 WireGuard，再配置隧道接口，让手机在外面也能连回家。
 

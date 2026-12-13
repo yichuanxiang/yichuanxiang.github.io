@@ -4,12 +4,9 @@ date: 2026-08-21T10:30:00+08:00
 description: "用一台退役的小米平板搭建家庭服务器"
 tags: ["服务器", "折腾"]
 cover:
-  image: "/images/scene-20.jpg"
-  alt: "工作台上的服务器"
-  hiddenInSingle: true
+  image: "/illustrations/tablet.webp"
+  alt: "窗边的平板服务器插画"
 ---
-
-![工作台上的服务器](/images/scene-20.jpg)
 
 这台小米平板 3 退役以后，我把它改成了家里的服务器。MT8176 六核处理器，加上 4GB 内存，跑个人云盘和博客够用了。它没有风扇，放在那里也没什么动静。
 

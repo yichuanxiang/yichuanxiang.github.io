@@ -1,5 +1,6 @@
 ---
 title: "三相全控桥 α=90° 的 VT1 管压"
+titleBreakBefore: "α="
 date: 2026-10-06T00:00:00+08:00
 description: "电阻负载下的 VT1 管压笔记：导通段看 d1 被哪一相钳位，断流段区分课件约定和外接 RC 仿真。"
 tags: ["电力电子", "仿真", "折腾"]
@@ -7,12 +8,15 @@ draft: false
 ShowToc: true
 TocOpen: false
 cover:
-  image: "/images/thyristor-alpha90/vt1_courseware_vs_externalRC.png"
-  alt: "课件约定与外接 RC 仿真的 VT1 管压对照"
-  hiddenInSingle: true
+  image: "/illustrations/lecture.webp"
+  alt: "教室里画着三相波形的黑板插画"
 ---
 
-[课堂演示](/classroom/thyristor-alpha90/) · [MATLAB / Simulink 仿真录像](/classroom/thyristor-alpha90/matlab-simulation.mp4) · [模型、波形和讲稿](/downloads/thyristor-alpha90-classroom.zip)
+{{< reading-links >}}
+[课堂演示](/classroom/thyristor-alpha90/)
+[MATLAB / Simulink 仿真录像](/classroom/thyristor-alpha90/matlab-simulation.mp4)
+[模型、波形和讲稿](/downloads/thyristor-alpha90-classroom.zip)
+{{< /reading-links >}}
 
 这次课堂要讲的是 **α=90° 时 VT1 的管压**。电路为三相桥式全控整流，接纯电阻负载，电压方向取阳极到阴极。
 
@@ -20,9 +24,7 @@ cover:
 
 ## 电路与电压方向
 
-![三相全控桥电路，上桥臂为 VT1、VT3、VT5，下桥臂为 VT4、VT6、VT2，右侧接电阻负载。](/images/thyristor-alpha90/clear_bridge_circuit.png)
-
-*图中是外接 RC 的仿真模型，RC 位于各晶闸管子系统内。课件原图没有这些支路。*
+![三相全控桥电路，上桥臂为 VT1、VT3、VT5，下桥臂为 VT4、VT6、VT2，右侧接电阻负载。](/images/thyristor-alpha90/clear_bridge_circuit.png "图中是外接 RC 的仿真模型，RC 位于各晶闸管子系统内。课件原图没有这些支路。")
 
 电源中性点为 **N**，上、下桥臂公共端分别为 **d1、d2**。VT1 的阳极接 a 相，阴极接 d1。所有节点电位都对 N 定义：
 
@@ -51,9 +53,7 @@ VT1/VT6 → VT1/VT2 → VT3/VT2 → VT3/VT4 → VT5/VT4 → VT5/VT6。
 
 ## 断流段为什么有两种画法
 
-![上图为课件零公共电位约定的解析示意，下图为六条外接 RC 电路保存的传感器仿真数据。](/images/thyristor-alpha90/vt1_courseware_vs_externalRC.png)
-
-*上图按课件条件解析绘制，下图取自已有 RC 电路仿真。两者均非实物测量，上图也不是无 RC 电路的切换仿真。*
+![上图为课件零公共电位约定的解析示意，下图为六条外接 RC 电路保存的传感器仿真数据。](/images/thyristor-alpha90/vt1_courseware_vs_externalRC.png "上图按课件条件解析绘制，下图取自已有 RC 电路仿真。两者均非实物测量，上图也不是无 RC 电路的切换仿真。")
 
 **课件图 3-26：**断流时取 ud1=ud2=0，因此 **uVT1=ua**，这一段沿 a 相电压画。
 
@@ -90,8 +90,6 @@ VT1/VT2 的理想关断点在 210°：
 这一段 ux 约为 −Um/2，但 ua 下降得更低，差值仍可为负。在 225°，约为 **−0.707Um−(−0.5Um)=−0.207Um**。
 
 判断管压正负，要比较 ua 和 ux 谁更大，不能只看 ux 的正负号。后一段的负 ux 来自新的导通过程，不是前一段的正 ux 在断流期间自行翻转。
-
-{{< anime-break image="yagakimi-anime-46" >}}
 
 ## 课堂上怎么指波形
 

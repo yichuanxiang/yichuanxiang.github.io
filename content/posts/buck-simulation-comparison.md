@@ -8,12 +8,14 @@ math: true
 ShowToc: true
 TocOpen: false
 cover:
-  image: "/classroom/buck-comparison/images/dcm-symbols.png"
-  alt: "L-R-EM 负载与 LC 滤波 Buck 的断续波形对照"
-  hiddenInSingle: true
+  image: "/illustrations/scope.webp"
+  alt: "示波器与降压电路板的插画"
 ---
 
-[打开课堂对比页](/classroom/buck-comparison/) · [下载模型、原始数据和高清图（约 20 MB）](/downloads/buck-comparison.zip)
+{{< reading-links >}}
+[打开课堂对比页](/classroom/buck-comparison/)
+[下载模型、原始数据和高清图（约 20 MB）](/downloads/buck-comparison.zip)
+{{< /reading-links >}}
 
 这次把两种 Buck 都搭进了 Simscape：一种按课件接 **L、R、EM 串联负载**，另一种在 L 后接 **C 与 R 并联**。各跑了连续和断续两种工况，再把电路和波形摆到一起。
 
@@ -21,9 +23,7 @@ cover:
 
 ## 先看电路
 
-![两种 Buck 的原生 Simulink 主电路和断续工况 Scope 截图，左侧为串联 L-R-EM，右侧为 LC 滤波。](/classroom/buck-comparison/images/dcm-native.png)
-
-*上半是原生模型导出图，下半是运行后的原生示波器截图。各行独立缩放，LC 的小输出纹波被放大显示。点击图片可以看高清原图。*
+![两种 Buck 的原生 Simulink 主电路和断续工况 Scope 截图，左侧为串联 L-R-EM，右侧为 LC 滤波。](/classroom/buck-comparison/images/dcm-native.png "上半是原生模型导出图，下半是运行后的原生示波器截图。各行独立缩放，LC 的小输出纹波被放大显示。点击图片可以看高清原图。")
 
 左边没有输出电容，**EM 是固定反电动势源**，这份模型没有计算电机转速。电感电流就是负载电流 io。
 
@@ -58,8 +58,6 @@ LC 型在一个开关周期内的输出电压变化很小。忽略器件压降�
 右边归零后，电容还带着电压。此时 **iC≈−iR**，负号表示电容放电；开关节点 **us≈uo**，因此 **uVT≈Ed−uo**。
 
 两个平台都出现在电流归零后，但一个由反电动势决定，一个随输出电容电压变化，不能直接套同一个符号。
-
-{{< anime-break image="yagakimi-anime-46" >}}
 
 ## 这次用了哪些参数
 

@@ -48,6 +48,8 @@
   function setState(state, message) {
     player.dataset.state = state;
     status.textContent = message;
+    playButton.title = title.textContent + ' · ' + message;
+    if (state === 'error') setExpanded(true);
     playButton.setAttribute('aria-label', state === 'playing' || state === 'loading' ? '暂停音乐' : state === 'error' ? '重试播放音乐' : '播放音乐');
   }
 
@@ -131,9 +133,6 @@
   document.addEventListener('focusin', event => {
     if (player.dataset.expanded === 'true' && !player.contains(event.target)) setExpanded(false);
   });
-  window.addEventListener('scroll', () => {
-    if (player.dataset.expanded === 'true') setExpanded(false);
-  }, { passive: true });
   player.addEventListener('keydown', event => {
     if (event.key === 'Escape' && player.dataset.expanded === 'true') {
       event.preventDefault();

@@ -1,5 +1,6 @@
 ---
 title: "用小米平板 3 搭一个独立 Wi-Fi 网关"
+titleBreakBefore: "独立"
 date: 2026-10-02T12:00:00+08:00
 description: "JTTI 更换 IP 后，用 Alpine 平板运行 Xray 与 DHCP，让睿易提供 Wi-Fi。记录部署过程、断线保护、验收和回退步骤。"
 tags: ["网络", "服务器", "折腾", "小米平板3"]
@@ -7,9 +8,8 @@ draft: false
 ShowToc: true
 TocOpen: false
 cover:
-  image: "/images/tablet-gateway-topology.svg"
-  alt: "客户端通过睿易 Wi-Fi 和小米平板网关连接 Cloudflare 入口与 JTTI VPS 的网络结构"
-  hiddenInSingle: true
+  image: "/illustrations/router.webp"
+  alt: "家用路由器与平板插画"
 ---
 
 这次折腾的目标很直接：让家里的设备连上一个独立 Wi-Fi 就能使用现有节点，电脑关机以后，这个 Wi-Fi 也能继续工作。

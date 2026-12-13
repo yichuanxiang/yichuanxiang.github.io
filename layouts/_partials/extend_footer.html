@@ -1,73 +1,23 @@
-{{- /* 文章图片点击放大：无依赖的轻量查看层（配合 assets/css/extended/30-cappu-images.css） */ -}}
-<script>
-    (function () {
-        var SELECTOR = ".post-content img:not([data-journal-decoration]), .md-content img:not([data-journal-decoration])";
-        var box = null;
-        var rotation = 0;
-
-        function closeBox() {
-            if (!box) return;
-            box.classList.remove("is-open");
-            document.documentElement.style.overflow = "";
-            document.body.style.overflow = "";
-        }
-
-        function buildBox() {
-            box = document.createElement("div");
-            box.className = "cappu-lightbox";
-            box.setAttribute("role", "dialog");
-            box.setAttribute("aria-label", "放大查看图片");
-            box.innerHTML =
-                '<button type="button" class="cappu-lightbox__close" aria-label="关闭">&times;</button>' +
-                '<img alt="">' +
-                '<button type="button" class="cappu-lightbox__rotate" aria-label="旋转 90 度">&#8635; 旋转</button>' +
-                '<a class="cappu-lightbox__raw" target="_blank" rel="noopener">查看原图</a>';
-
-            box.querySelector(".cappu-lightbox__rotate").addEventListener("click", function () {
-                rotation = (rotation + 90) % 360;
-                var image = box.querySelector("img");
-                image.className = rotation === 0 ? "" : "rot-" + rotation;
-            });
-
-            box.addEventListener("click", function (event) {
-                if (event.target === box || event.target.classList.contains("cappu-lightbox__close")) {
-                    closeBox();
-                }
-            });
-
-            document.addEventListener("keydown", function (event) {
-                if (event.key === "Escape" || event.keyCode === 27) closeBox();
-            });
-
-            document.body.appendChild(box);
-        }
-
-        function openBox(source) {
-            if (!box) buildBox();
-            var full = source.currentSrc || source.src;
-            var image = box.querySelector("img");
-            rotation = 0;
-            image.className = "";
-            image.src = full;
-            image.alt = source.alt || "";
-            box.querySelector(".cappu-lightbox__raw").href = full;
-            box.classList.add("is-open");
-            document.documentElement.style.overflow = "hidden";
-            document.body.style.overflow = "hidden";
-        }
-
-        document.addEventListener("click", function (event) {
-            var target = event.target;
-            if (!target || !target.closest) return;
-            if (target.closest(".cappu-lightbox")) return;
-            var image = target.closest(SELECTOR);
-            if (!image) return;
-            event.preventDefault();
-            openBox(image);
-        });
-    })();
-</script>
+{{- if and .IsPage (or (eq .Section "posts") (not .Layout)) -}}
+<dialog class="cappu-lightbox" aria-label="查看大图">
+  <div class="cappu-lightbox__top">
+    <span role="status"></span>
+    <button type="button" class="cappu-lightbox__close" aria-label="关闭" autofocus>×</button>
+  </div>
+  <div class="cappu-lightbox__tools">
+    <button type="button" class="cappu-lightbox__rotate" aria-label="旋转 90 度">↻ 旋转</button>
+    <button type="button" class="cappu-lightbox__step" data-zoom-out aria-label="缩小一级">−</button>
+    <button type="button" class="cappu-lightbox__zoom" aria-pressed="false">放大</button>
+    <button type="button" class="cappu-lightbox__step" data-zoom-in aria-label="放大一级">＋</button>
+    <a class="cappu-lightbox__raw" target="_blank" rel="noopener">查看原图</a>
+  </div>
+  <div class="cappu-lightbox__view" tabindex="0" role="region" aria-label="图片预览，放大后可拖动或使用方向键">
+    <div class="cappu-lightbox__stage"><div class="cappu-lightbox__frame"><img alt="" draggable="false"></div></div>
+  </div>
+</dialog>
+{{ $viewer := resources.Get "js/reading-images.js" | minify | fingerprint }}
+<script src="{{ $viewer.RelPermalink }}" defer></script>
+{{- end -}}
 {{ partial "station_features.html" . }}
-{{ partial "music_player.html" . }}
 {{ partial "journal_petals.html" . }}
-{{ partial "journal_lighting.html" . }}
+{{ if .IsHome }}{{ partial "journal_lighting.html" . }}{{ end }}

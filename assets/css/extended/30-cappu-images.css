@@ -1,139 +1,108 @@
-/* ------------------------------------------------------------------
-   文章内图片：完整显示（不再被裁切）+ 点击放大
-   覆盖主题 20-cappu.css 里 .post-content img 的
-   max-height: 31rem / object-fit: cover（会把图片裁掉一部分）
-   ------------------------------------------------------------------ */
-
-.post-content img,
-.md-content img {
-    cursor: zoom-in;
+/* Technical figures keep their full bounds at every viewport width. */
+.post-single .post-content img, .post-single .md-content img {
+  height: auto; max-height: none; object-fit: contain; object-position: center;
 }
-
-/* 用更高优先级覆盖（主题的 extended CSS 在本文件之后拼接，同优先级会被它赢掉） */
-.post-content img,
-.md-content img,
-.post-single .post-content img,
-.post-single .md-content img {
-    height: auto;
-    max-height: none;
-    object-fit: contain;
-    object-position: center;
-}
-
-/* 点击后的全屏查看层 */
+img[aria-haspopup="dialog"] { cursor: zoom-in; }
+img[aria-haspopup="dialog"]:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+html:has(.cappu-lightbox[open]) { overflow: hidden; }
+/* Dimensions must update before scroll offsets, including in reduced-motion mode. */
+.cappu-lightbox, .cappu-lightbox * { transition-property: none !important; }
 .cappu-lightbox {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 2vh 2vw;
-    background: rgba(22, 18, 16, 0.94);
-    -webkit-backdrop-filter: blur(2px);
-    backdrop-filter: blur(2px);
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: max(.7rem,env(safe-area-inset-top)) 2vw max(.9rem,env(safe-area-inset-bottom));
+  width: 100%; height: 100dvh;
+  max-width: none; max-height: none;
+  border: 0;
+  color: #fff;
+  background: rgba(23,19,18,.964);
+  overflow: hidden;
+  display: none;
 }
-
-.cappu-lightbox.is-open {
-    display: flex;
+.cappu-lightbox[open] {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: auto minmax(0,1fr) auto;
+  gap: .65rem;
 }
-
+.cappu-lightbox__top, .cappu-lightbox__tools {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: .62rem;
+}
+.cappu-lightbox__tools { justify-content: center; flex-wrap: wrap; }
+.cappu-lightbox__top span {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  overflow: hidden; margin-left: .45rem;
+  font: .9rem/1.62 var(--font-body); color: #fcf5ee;
+}
+.cappu-lightbox :is(button,a) {
+  display: inline-flex;
+  flex-shrink: 0;
+  justify-content: center; align-items: center;
+  min-height: 44px; min-width: 44px;
+  padding: .5rem 1.15rem;
+  border: none; border-radius: 3rem;
+  font: 500 .92rem/1.4 var(--font-body);
+  color: white; background: rgba(255,255,255,.135);
+  cursor: pointer;
+}
+.cappu-lightbox button.cappu-lightbox__close { font-size: 1.55rem; line-height: 1; padding: 0; }
+.cappu-lightbox:not([data-zoom]) .cappu-lightbox__step { display: none; }
+.cappu-lightbox button.cappu-lightbox__step { padding: 0; font-size: 1.25rem; }
+.cappu-lightbox button[aria-pressed="true"] { color: #221e1d; background: #f6e5de; }
+.cappu-lightbox button:disabled { opacity: .55; cursor: wait; }
+.cappu-lightbox :is(a,button):hover:not(:disabled) { background: rgba(255,255,255,.27); color: white; }
+.cappu-lightbox :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.cappu-lightbox__view {
+  grid-area: 2 / 1;
+  min-width: 0; min-height: 0;
+  overflow: auto; overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #8a7c75 transparent;
+}
+.cappu-lightbox__tools { grid-area: 3 / 1; }
+.cappu-lightbox__stage {
+  display: grid;
+  width: max-content; min-width: 100%; min-height: 100%;
+  place-items: center;
+}
+.cappu-lightbox__frame { position: relative; overflow: clip; }
 .cappu-lightbox img {
-    width: auto;
-    height: auto;
-    max-width: 96vw;
-    max-height: 92vh;
-    margin: 0;
-    border-radius: 8px;
-    box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.45);
-    object-fit: contain;
-    cursor: default;
+  position: absolute;
+  top: 50%; left: 50%;
+  display: block;
+  margin: 0;
+  max-width: none; max-height: none;
+  user-select: none;
+  transform: translate(-50%,-50%) rotate(var(--rotation,0deg));
+  cursor: zoom-in;
 }
-
-.cappu-lightbox__close {
-    position: absolute;
-    top: 1rem;
-    right: 1.25rem;
-    width: 2.5rem;
-    height: 2.5rem;
-    border: 0;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.14);
-    color: #fff;
-    font-size: 1.5rem;
-    line-height: 1;
-    cursor: pointer;
-}
-
-.cappu-lightbox__close:hover {
-    background: rgba(255, 255, 255, 0.28);
-}
-
-.cappu-lightbox__raw {
-    position: absolute;
-    bottom: 1.25rem;
-    right: 1.25rem;
-    padding: 0.45rem 0.9rem;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.14);
-    color: #fff;
-    font-size: 0.85rem;
-    text-decoration: none;
-}
-
-.cappu-lightbox__raw:hover {
-    background: rgba(255, 255, 255, 0.28);
-}
-
-/* 放大层里的旋转按钮：按 90° 循环旋转当前图片 */
-.cappu-lightbox__rotate {
-    position: absolute;
-    bottom: 1.25rem;
-    left: 1.25rem;
-    padding: 0.45rem 0.9rem;
-    border: 0;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.14);
-    color: #fff;
-    font-size: 0.85rem;
-    font-family: inherit;
-    cursor: pointer;
-}
-
-.cappu-lightbox__rotate:hover {
-    background: rgba(255, 255, 255, 0.28);
-}
-
-.cappu-lightbox img {
-    transition: transform 220ms var(--ease-out, ease);
-}
-
-.cappu-lightbox img.rot-90 {
-    transform: rotate(90deg);
-}
-
-.cappu-lightbox img.rot-180 {
-    transform: rotate(180deg);
-}
-
-.cappu-lightbox img.rot-270 {
-    transform: rotate(270deg);
-}
-
-/* 旋转 90/270 度后可视宽高互换，重新限制尺寸避免超出屏幕 */
-.cappu-lightbox img.rot-90,
-.cappu-lightbox img.rot-270 {
-    max-width: 92vh;
-    max-height: 96vw;
-}
-
+.cappu-lightbox[data-zoom] img { cursor: grab; }
+.cappu-lightbox[data-zoom] img:active { cursor: grabbing; }
 @media (max-width: 30rem) {
-    .cappu-lightbox {
-        padding: 1vh 1vw;
-    }
+  .cappu-lightbox__top span { font-size: .8rem; }
+  .cappu-lightbox__tools { gap: .45rem; }
+  .cappu-lightbox__tools :is(a,button) { font-size: .85rem; padding-inline: .78rem; }
+}
+@media (max-height: 460px) {
+  .cappu-lightbox[open] {
+    padding: .35rem 1.25vw;
+    grid-template-columns: minmax(0,1fr) 6.3rem;
+    grid-template-rows: auto 1fr;
+    gap: .45rem;
+  }
+  .cappu-lightbox__top { grid-area: 1 / 2; justify-content: center; }
+  .cappu-lightbox__top span { display: none; }
+  .cappu-lightbox__view { grid-area: 1 / 1 / -1 / 2; }
+  .cappu-lightbox__tools { grid-area: 2 / 2; align-content: center; gap: .35rem; }
+  .cappu-lightbox__tools :is(button,a) { font-size: .83rem; padding-inline: .82rem; }
+  .cappu-lightbox[data-zoom] .cappu-lightbox__tools .cappu-lightbox__zoom { order: 1; }
+  .cappu-lightbox[data-zoom] .cappu-lightbox__tools a { order: 2; }
+}
 
-    .cappu-lightbox img {
-        max-width: 98vw;
-        max-height: 88vh;
-    }
+@media (max-width: 24rem) {
+  .cappu-lightbox[data-zoom] .cappu-lightbox__tools { gap: .24rem; }
+  .cappu-lightbox[data-zoom] .cappu-lightbox__tools :is(a,button) { padding-inline: .48rem; font-size: .81rem; }
+  .cappu-lightbox[data-zoom] .cappu-lightbox__tools .cappu-lightbox__step { padding: 0; font-size: 1.15rem; }
 }

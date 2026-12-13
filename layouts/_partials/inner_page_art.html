@@ -1,23 +1,44 @@
-{{- if and (not .IsHome) (not (and .IsPage (eq .Section "posts"))) -}}
-  {{- $key := .Params.corner | default .Params.station | default .Layout | default "notes" -}}
-  {{- if eq .RelPermalink ("about/" | relURL) -}}{{- $key = "about" -}}{{- end -}}
-  {{- $artworks := dict
-    "notes" (dict "image" "yagakimi-6qk89w" "position" "50% 25%" "tape" "var(--moss)")
-    "station" (dict "image" "yagakimi-6qk89w" "position" "50% 25%" "tape" "var(--moss)")
-    "reading" (dict "image" "tsuki-x1lqeo" "position" "65% 35%" "tape" "var(--wine)")
-    "workshop" (dict "image" "saber-1q3k63" "position" "55% 30%" "tape" "var(--dusk)")
-    "interests" (dict "image" "megumin-j89655" "position" "50% 50%" "tape" "var(--wine)")
-    "updates" (dict "image" "tsuki-official-36" "position" "50% 35%" "tape" "var(--moss)")
-    "guestbook" (dict "image" "yagakimi-ymvkdk" "position" "24% 30%" "tape" "var(--dusk)")
-    "focus" (dict "image" "saber-73zrk9" "position" "55% 30%" "tape" "var(--moss)")
-    "search" (dict "image" "tsuki-x1lqeo" "position" "65% 35%" "tape" "var(--dusk)")
-    "archives" (dict "image" "tsuki-official-36" "position" "50% 35%" "tape" "var(--wine)")
-    "about" (dict "image" "yagakimi-6qk89w" "position" "50% 25%" "tape" "var(--moss)")
-  -}}
-  {{- $setting := index $artworks $key | default (index $artworks "notes") -}}
-  {{- $art := (resources.GetMatch (printf "characters/*/%s.*" $setting.image)).Fit "800x600 webp q85" -}}
-  <meta name="journal-inner-art" content="{{ $key }}">
-  <style>
-    html { --inner-art: url("{{ $art.RelPermalink | safeURL }}"); --inner-art-position: {{ $setting.position | safeCSS }}; --inner-tape: {{ $setting.tape | safeCSS }}; }
-  </style>
+{{- /* One source per story. Keep thumbnail and chapter opening crops in sync. */ -}}
+{{- $page := .page -}}
+{{- $choice := .art | default "" -}}
+{{- $alt := .alt | default "" -}}
+{{- with $page -}}
+  {{- if eq $.size "cover" -}}
+    {{- $choice = $choice | default .Params.cover.image | default .Params.thumbnail | default "" -}}
+  {{- else -}}
+    {{- $choice = $choice | default .Params.thumbnail | default .Params.cover.image | default "" -}}
+  {{- end -}}
+  {{- $alt = $alt | default .Params.cover.alt | default "" -}}
 {{- end -}}
+{{- $asset := strings.TrimPrefix "/" $choice -}}
+{{- $id := path.BaseName $asset -}}
+{{- $entry := index hugo.Data.article_art $id | default dict -}}
+{{- if and $entry (eq $choice $id) -}}{{- $asset = $entry.asset -}}{{- end -}}
+{{- $pos := .position | default $entry.focal | default "50% 50%" -}}
+{{- $img := false -}}
+{{- with $asset -}}
+  {{- $img = resources.Get . -}}
+  {{- if and (not $img) $page -}}{{- $img = $page.Resources.Get . -}}{{- end -}}
+{{- end -}}
+{{- if not $img -}}
+  {{- $img = resources.Get "article-art/botan-ep12-4.webp" -}}
+  {{- $alt = "书架旁的插画" -}}
+{{- end -}}
+{{- $size := .size | default "cover" -}}
+{{- $isCover := eq $size "cover" -}}
+{{- $isLarge := or $isCover (eq $size "section") -}}
+{{- $specs := dict "tiny" "200x140 webp q78" "thumb" "480x320 webp q82" "shelf" "760x530 webp q84" "section" "1160x760 webp q83" "cover" "1200x820 webp q85" -}}
+{{- $raster := ne $img.MediaType.SubType "svg" -}}
+{{- $out := $img -}}
+{{- if $raster -}}{{- $out = $img.Fit (index $specs $size) -}}{{- end -}}
+<img class="journal-art" style="object-position:{{ $pos | safeCSS }}" src="{{ $out.RelPermalink }}"
+  {{ if $raster -}}
+    width="{{ $out.Width }}" height="{{ $out.Height }}"
+    {{- if and $isLarge (gt $out.Width 720) -}}
+      {{- $narrow := $img.Resize "720x webp q83" }}
+      srcset="{{ $narrow.RelPermalink }} {{ $narrow.Width }}w, {{ $out.RelPermalink }} {{ $out.Width }}w"
+      sizes="(max-width: 700px) 100vw, (max-width: 1120px) 52vw, 580px"
+    {{- end -}}
+  {{- end }}
+  {{ if $isCover }}data-enlarge data-full="{{ $img.RelPermalink }}" alt="{{ $alt | default $entry.title | default "文章题图" }}"{{ else }}alt=""{{ end }}
+  {{ if $isLarge }}fetchpriority="high"{{ else }}loading="lazy"{{ end }} decoding="async">

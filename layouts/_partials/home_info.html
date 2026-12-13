@@ -1,69 +1,29 @@
 {{- $posts := where site.RegularPages "Section" "posts" -}}
+{{- $portrait := (resources.Get "images/scene-18.jpg").Fit "480x400 webp q85" -}}
+{{- $hero := (resources.Get "images/banner-collage.jpg").Fit "1600x450 webp q80" -}}
 <section class="cappu-home-shell" aria-labelledby="cappu-home-title">
-  <article class="cappu-profile">
-    <figure class="cappu-profile__portrait">
-      <img id="cappu-portrait" src="{{ "images/scene-18.jpg" | relURL }}" alt="《上伊那牡丹》的角色坐在钢琴旁" width="720" height="729" fetchpriority="high">
-      <figcaption>把喜欢留在这里</figcaption>
-    </figure>
-    <div class="cappu-profile__body">
-      <h1 id="cappu-home-title">{{ .Site.Params.homeInfoParams.Title | markdownify }}</h1>
-      <p>记录生活、学习和折腾过的项目。</p>
-      <div class="cappu-profile__actions">
-        <a class="cappu-action cappu-action--primary" data-desk-panel="翻翻手记" href="{{ "posts/" | relURL }}">阅读手记</a>
-        <a class="cappu-action" data-desk-panel="认识这里" href="{{ "about/" | relURL }}">认识这里 <span aria-hidden="true">→</span></a>
-      </div>
-      <nav class="home-quick-links" aria-label="随便逛逛">
-        <a href="{{ "play/tarot/" | relURL }}">月见塔罗试玩 <span aria-hidden="true">↗</span></a>
-        <a href="{{ "classroom/" | relURL }}">课堂演示 <span aria-hidden="true">↗</span></a>
-        <a data-desk-panel="兴趣角落" href="{{ "interests/" | relURL }}">喜欢的作品 <span aria-hidden="true">↗</span></a>
-        <a href="{{ "gallery/" | relURL }}">逛逛图库 <span aria-hidden="true">↗</span></a>
-        <a data-desk-panel="专注角" href="{{ "focus/" | relURL }}">听雨与专注 <span aria-hidden="true">↗</span></a>
-        <a data-desk-panel="留个招呼" href="{{ "guestbook/" | relURL }}">留个招呼 <span aria-hidden="true">↗</span></a>
-      </nav>
-      <div class="cappu-profile__status" aria-label="站点状态">
-        <span><i aria-hidden="true"></i> 正在书写</span>
-        <a href="#explore-desk">继续逛逛 <span aria-hidden="true">↓</span></a>
-      </div>
+  <figure class="cappu-feature__art">
+    <img id="cappu-cover" src="{{ $hero.RelPermalink }}" alt="《上伊那牡丹》的角色们与温泉旅店的拼贴插画" width="{{ $hero.Width }}" height="{{ $hero.Height }}" fetchpriority="high">
+    <div class="journal-shader-surface journal-shader-surface--hero" data-journal-light="hero" aria-hidden="true">
+      <canvas class="journal-shader-canvas" aria-hidden="true"></canvas>
+      <span class="journal-light-motes"><i></i><i></i><i></i><i></i><i></i><i></i></span>
     </div>
-  </article>
-
-  <article class="cappu-feature">
-    <figure class="cappu-feature__art">
-      <img id="cappu-cover" src="{{ "images/banner-collage.jpg" | relURL }}" alt="《上伊那牡丹》的角色们与温泉旅店的拼贴插画" width="1600" height="450" fetchpriority="high">
-      <div class="journal-shader-surface journal-shader-surface--hero" data-journal-light="hero" aria-hidden="true">
-        <canvas class="journal-shader-canvas" aria-hidden="true"></canvas>
-        <span class="journal-light-motes"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-      </div>
-    </figure>
-    <div class="cappu-feature__body">
-      <dl class="cappu-stats">
-        <div><dt>{{ len $posts }}</dt><dd>公开手记</dd></div>
-        <div><dt>{{ len site.Taxonomies.tags }}</dt><dd>写作主题</dd></div>
-        <div><dt>2026</dt><dd>开始记录</dd></div>
-      </dl>
+  </figure>
+  <div class="cover-intro">
+    <div class="cover-index">
+      <a href="{{ "archives/" | relURL }}">{{ len $posts }} 篇手记</a>
+      <a href="{{ "tags/" | relURL }}">{{ len site.Taxonomies.tags }} 个主题</a>
+      {{ with last 1 $posts.ByDate.Reverse }}<span>始于 {{ (index . 0).Date.Year }} 年</span>{{ end }}
     </div>
-  </article>
-  <span class="home-cover-tape home-cover-tape--top" aria-hidden="true"></span>
-  <span class="home-cover-tape home-cover-tape--bottom" aria-hidden="true"></span>
-  <div class="home-ink-stamp" aria-hidden="true"><span>日常手记</span><strong>2026</strong><span>慢慢记录</span></div>
-</section>
-
-{{ partial "journal_desk.html" . }}
-
-<nav class="cappu-topics" aria-label="浏览主题">
-  <span>浏览主题</span>
-  <a href="{{ "tags/随笔/" | relURL }}">随笔</a>
-  <a href="{{ "tags/博客/" | relURL }}">博客</a>
-  <a href="{{ "tags/折腾/" | relURL }}">折腾</a>
-  <a href="{{ "tags/网络/" | relURL }}">网络</a>
-</nav>
-
-<header class="cappu-stream-heading">
-  <div>
-    <h2>最近手记</h2>
+    <h1 id="cappu-home-title">{{ .Site.Params.homeInfoParams.Title }}</h1>
+    <p>记录生活、学习和折腾过的项目。</p>
+    <div class="cover-actions">
+      <a class="cappu-action cappu-action--primary" href="#recent-notes">阅读手记 <span aria-hidden="true">↓</span></a>
+      <a class="cappu-action" data-desk-panel="关于我" href="{{ "about/" | relURL }}">关于我 <span aria-hidden="true">→</span></a>
+    </div>
   </div>
-  <a href="{{ "archives/" | relURL }}">查看全部归档 <span aria-hidden="true">→</span></a>
-</header>
-{{ partial "station_filters.html" "notes" }}
-<p class="station-empty" data-station-empty hidden>这个主题暂时还没有手记。</p>
-{{- partial "decorative_covers.html" . -}}
+  <figure class="cover-photo">
+    <img id="cappu-portrait" src="{{ $portrait.RelPermalink }}" alt="《上伊那牡丹》的角色坐在钢琴旁" width="{{ $portrait.Width }}" height="{{ $portrait.Height }}">
+    <figcaption>把喜欢留在这里</figcaption>
+  </figure>
+</section>

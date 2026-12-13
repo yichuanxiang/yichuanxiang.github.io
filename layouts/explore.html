@@ -1,9 +1,7 @@
 {{ define "main" }}
 {{ $corner := .Params.corner }}
 <section class="station-page explore-page" data-corner="{{ $corner }}">
-  <header class="station-page-header">
-    <h1>{{ .Title }}</h1><p>{{ .Description }}</p>
-  </header>
+  {{ partial "section_heading.html" (dict "page" . "key" $corner) }}
   <nav class="station-page-nav" aria-label="逛逛小站">
     {{ range slice (dict "path" "interests" "label" "兴趣角落") (dict "path" "updates" "label" "站点动态") (dict "path" "guestbook" "label" "留言板") (dict "path" "focus" "label" "专注角") }}
     <a href="{{ printf "%s/" .path | relURL }}" {{ if eq $corner .path }}aria-current="page"{{ end }}>{{ .label }}</a>
@@ -16,12 +14,15 @@
     <button type="button" data-corner-filter="all" aria-pressed="true">全部作品</button>
     <button type="button" data-corner-filter="anime" aria-pressed="false">动画与漫画</button>
     <button type="button" data-corner-filter="game" aria-pressed="false">视觉小说</button>
-    <span data-corner-count role="status">5 部作品</span>
+    <span data-corner-count role="status">{{ len hugo.Data.interests }} 部作品</span>
   </div>
   <div class="interest-shelf">
     {{ range hugo.Data.interests }}
     <details class="interest-entry" data-corner-item="{{ .kind }}">
-      <summary><span><small>{{ .type }}</small><strong>{{ .title }}</strong><em>{{ .people }}</em></span><span class="interest-toggle" aria-hidden="true">+</span></summary>
+      <summary>
+        {{ partial "inner_page_art.html" (dict "art" .art "size" "shelf") }}
+        <span class="interest-copy"><small>{{ .type }}</small><strong>{{ .title }}</strong><em>{{ .people }}</em></span><span class="interest-toggle" aria-hidden="true">+</span>
+      </summary>
       <div class="interest-detail"><p>{{ .detail }}</p><a href="{{ .url }}" target="_blank" rel="noopener noreferrer">去作品官网看看 ↗</a></div>
     </details>
     {{ end }}
@@ -34,14 +35,7 @@
     <button type="button" data-corner-filter="post" aria-pressed="false">新手记</button>
     <span data-corner-count role="status"></span>
   </div>
-  <div class="update-timeline">
-    {{ range hugo.Data.updates }}
-    <article data-corner-item="update"><time datetime="{{ .date }}">{{ .date }}</time><span class="update-type">小站更新</span><h2>{{ .title }}</h2><p>{{ .text }}</p><a href="{{ .path | relURL }}">{{ .action }} →</a></article>
-    {{ end }}
-    {{ range (where site.RegularPages "Section" "posts").ByDate.Reverse }}
-    <article data-corner-item="post"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time><span class="update-type">新手记</span><h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2><p>{{ .Description | default (.Summary | plainify | truncate 100) }}</p></article>
-    {{ end }}
-  </div>
+  {{ partial "updates.html" . }}
   {{ else if eq $corner "guestbook" }}
   <div class="guestbook-welcome">
     <p>一句问候、一个想法，或者最近喜欢的作品，都可以留在这里。</p>

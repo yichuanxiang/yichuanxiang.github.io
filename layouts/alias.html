@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="{{ site.Language.LanguageCode | default "zh-CN" }}">
+<head>
+  <meta charset="utf-8">
+  <title>页面已移至新地址 · {{ site.Title }}</title>
+  <link rel="icon" href="{{ site.Params.assets.favicon | relURL }}">
+  <link rel="canonical" href="{{ .Permalink }}">
+  <meta http-equiv="refresh" content="0; url={{ .Permalink }}">
+</head>
+<body><a href="{{ .Permalink }}">前往新地址</a></body>
+</html>

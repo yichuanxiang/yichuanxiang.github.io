@@ -1,9 +1,6 @@
 {{ define "main" }}
 <section class="station-page art-gallery" data-art-gallery>
-  <header class="station-page-header">
-    <span class="cappu-eyebrow">小站图库 · {{ len hugo.Data.article_art }} 张</span>
-    <h1>{{ .Title }}</h1><p>{{ .Description }}</p>
-  </header>
+  {{ partial "section_heading.html" (dict "page" . "key" "gallery" "eyebrow" (printf "小站图库 · %d 张" (len hugo.Data.article_art))) }}
   <nav class="station-page-nav" aria-label="图库导航"><a href="{{ "interests/" | relURL }}">喜欢的作品</a><a href="{{ "posts/" | relURL }}">翻翻手记 ↗</a></nav>
   <div class="art-gallery__grid">
   {{ range $id, $entry := hugo.Data.article_art }}

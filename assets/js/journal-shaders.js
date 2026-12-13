@@ -5,6 +5,8 @@
   const root = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  const connection = navigator.connection;
+  const panel = document.getElementById('journal-window');
   const embedded = root.classList.contains('journal-embedded');
   let surface = document.querySelector('[data-journal-light="hero"]');
   if (!surface) {
@@ -27,11 +29,11 @@
   let starting = false;
   let generation = 0;
   let disposed = false;
-  let inView = true;
+  let inView = typeof IntersectionObserver !== 'function';
   let pageHidden = false;
+  let startupReady = false;
   let pointerFrame = 0;
   let pointerPoint;
-  const firstPaintAt = performance.now() + 900;
   const dark = () => root.dataset.theme === 'dark';
   const fallback = reason => {
     surface.dataset.shaderState = 'fallback';
@@ -58,11 +60,13 @@
       } },
     ],
   };
+  const suspended = () => disposed || pageHidden || document.hidden || !inView || !!panel?.open ||
+    reduce.matches || !!connection?.saveData || !!root.dataset.journalKamui || !!root.dataset.journalGenjutsu;
   const reconcile = () => {
-    if (!renderer) return;
-    const paused = disposed || pageHidden || document.hidden || !inView || reduce.matches || !!root.dataset.journalKamui || !!root.dataset.journalGenjutsu;
-    paused ? renderer.pause() : renderer.resume();
+    const paused = suspended();
     surface.dataset.shaderPaused = String(paused);
+    if (renderer) paused ? renderer.pause() : renderer.resume();
+    else if (startupReady && !paused) start();
   };
   const resize = () => {
     if (!renderer) return;
@@ -83,13 +87,7 @@
   };
   async function start() {
     if (disposed || starting || renderer) return;
-    if (performance.now() < firstPaintAt) { setTimeout(start, firstPaintAt - performance.now()); return; }
-    // Shader compilation can block the arrival animation. Let its first paint
-    // and the portal finish before starting optional background lighting.
-    if (root.dataset.journalKamui || root.dataset.journalGenjutsu) { setTimeout(start, 180); return; }
     if (embedded) { fallback('embedded'); return; }
-    if (reduce.matches) { fallback('reduced-motion'); return; }
-    if (navigator.connection?.saveData) { fallback('save-data'); return; }
     if (!navigator.gpu) { fallback('unsupported'); return; }
     starting = true;
     const token = ++generation;
@@ -105,7 +103,8 @@
       if (engineURL.origin !== location.origin) throw new Error('Local shader bundle required');
       const { createShader } = await import(engineURL.href);
       if (token !== generation || disposed) return;
-      if (root.dataset.journalKamui || root.dataset.journalGenjutsu) { setTimeout(start, 180); return; }
+      // The user may have scrolled away or opened the desk during the import.
+      if (suspended()) { surface.dataset.shaderState = 'deferred'; return; }
       const instance = await createShader(canvas, preset(), {
         disableTelemetry: true, observeElement: false,
         onReady() {
@@ -131,25 +130,31 @@
   resizeObserver?.observe(surface);
   if (!resizeObserver) addEventListener('resize', resize, { passive: true });
   const visibilityObserver = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => {
-    inView = entries[0].isIntersecting; reconcile();
+    inView = entries[entries.length - 1].isIntersecting; reconcile();
   }, { threshold: 0 }) : null;
   visibilityObserver?.observe(surface);
   const themeObserver = new MutationObserver(palette);
   themeObserver.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   document.addEventListener('visibilitychange', reconcile);
   document.addEventListener('journal:transition-motion', reconcile);
-  reduce.addEventListener('change', () => {
-    if (reduce.matches) {
+  window.addEventListener('journal:panel-open', reconcile);
+  panel?.addEventListener('close', reconcile);
+  const preferencesChanged = () => {
+    if (reduce.matches || connection?.saveData) {
       ++generation; starting = false;
       renderer?.destroy(); renderer = null;
       cancelAnimationFrame(pointerFrame); pointerFrame = 0;
-      fallback('reduced-motion');
-    } else start();
-  });
+      fallback(reduce.matches ? 'reduced-motion' : 'save-data');
+    }
+    reconcile();
+  };
+  reduce.addEventListener('change', preferencesChanged);
+  connection?.addEventListener?.('change', preferencesChanged);
+  preferencesChanged();
   if (hero) {
     const region = surface.closest('.cappu-home-shell');
     region.addEventListener('pointermove', event => {
-      if (!renderer || !fine.matches || reduce.matches || event.pointerType === 'touch') return;
+      if (!renderer || !fine.matches || suspended() || event.pointerType === 'touch') return;
       pointerPoint = { x: event.clientX, y: event.clientY };
       if (pointerFrame) return;
       pointerFrame = requestAnimationFrame(() => {
@@ -174,8 +179,11 @@
     renderer?.destroy(); renderer = null;
     resizeObserver?.disconnect(); visibilityObserver?.disconnect(); themeObserver.disconnect();
   });
-  addEventListener('pageshow', () => { pageHidden = false; reconcile(); });
+  addEventListener('pageshow', event => { if (event.persisted) { pageHidden = false; reconcile(); } });
   // Let the cover and navigation paint before downloading the GPU engine.
-  if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 1400 });
-  else setTimeout(start, 350);
+  const arm = () => { startupReady = true; reconcile(); };
+  setTimeout(() => {
+    if ('requestIdleCallback' in window) requestIdleCallback(arm, { timeout: 500 });
+    else arm();
+  }, 900);
 })();

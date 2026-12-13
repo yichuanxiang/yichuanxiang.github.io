@@ -1,12 +1,14 @@
-{{- $megumin := (resources.GetMatch "characters/*/megumin-j89655.*").Fit "1200x800 webp q85" -}}
-{{- $yagakimi := (resources.GetMatch "characters/*/yagakimi-ymvkdk.*").Fit "800x600 webp q85" -}}
-{{- $saber := (resources.GetMatch "characters/*/saber-1q3k63.*").Fit "1000x700 webp q85" -}}
+{{- $notesArt := (resources.Get "images/scene-20.jpg").Fit "600x610 webp q78" -}}
+{{- $hero := (resources.Get "images/banner-collage.jpg").Fit "1600x450 webp q80" -}}
+{{- $megumin := (resources.GetMatch "characters/*/megumin-j89655.*").Fit "1080x720 webp q80" -}}
+{{- $yagakimi := (resources.GetMatch "characters/*/yagakimi-ymvkdk.*").Fit "720x480 webp q82" -}}
+{{- $saber := (resources.GetMatch "characters/*/saber-1q3k63.*").Fit "768x540 webp q78" -}}
 <header class="journal-desk-heading" id="explore-desk">
-  <div><h2>逛逛小站</h2></div>
+  <div><h2>小站书桌</h2></div>
 </header>
 <nav class="station-shortcuts journal-desk" aria-label="探索小站">
   <a class="desk-portal desk-portal--notes" data-desk-panel="翻翻手记" href="{{ "posts/" | relURL }}">
-    <img class="desk-portal__art" src="{{ "images/scene-20.jpg" | relURL }}" alt="" aria-hidden="true" width="842" height="853" loading="lazy">
+    <img class="desk-portal__art" src="{{ $notesArt.RelPermalink }}" alt="" aria-hidden="true" width="{{ $notesArt.Width }}" height="{{ $notesArt.Height }}" loading="lazy">
     <div class="desk-object desk-book" aria-hidden="true"><span>日常<br>手记</span><b>2026</b></div>
     {{ partial "station_icon.html" "book" }}<span><strong>翻翻手记</strong><small>生活、学习和灵感</small></span><i aria-hidden="true">↗</i>
   </a>
@@ -37,7 +39,7 @@
 <section class="journal-scene" aria-label="小站的风景">
   <div class="journal-scene__sticky">
     <figure class="journal-scene__frame">
-      <img id="journal-scene-cover" src="{{ "images/banner-collage.jpg" | relURL }}" alt="《上伊那牡丹》的角色们与温泉旅店的拼贴插画" width="1600" height="450" loading="lazy">
+      <img id="journal-scene-cover" src="{{ $hero.RelPermalink }}" alt="《上伊那牡丹》的角色们与温泉旅店的拼贴插画" width="1600" height="450" loading="lazy">
       <div class="journal-scene__veil" aria-hidden="true"></div>
       <figcaption class="journal-scene__caption">
         <h2>喜欢的作品</h2>

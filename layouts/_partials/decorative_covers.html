@@ -1,5 +1,5 @@
 {{- $presets := slice
-  (dict "heroURL" "images/banner-collage.jpg" "portraitURL" "images/scene-18.jpg" "alt" "《上伊那牡丹》的角色们与温泉旅店的拼贴插画" "portraitAlt" "《上伊那牡丹》的角色坐在钢琴旁" "position" "48% center" "mobilePosition" "20% center" "portraitPosition" "62% 28%")
+  (dict "heroAsset" "images/banner-collage.jpg" "heroSize" "1600x450 webp q80" "portraitAsset" "images/scene-18.jpg" "alt" "《上伊那牡丹》的角色们与温泉旅店的拼贴插画" "portraitAlt" "《上伊那牡丹》的角色坐在钢琴旁" "position" "18% center" "mobilePosition" "20% center" "portraitPosition" "62% 28%")
   (dict "hero" "saber-1q3k63" "portrait" "tsuki-x1lqeo" "alt" "阿尔托利亚站在湖畔与繁花之间" "portraitAlt" "樱小路露娜坐在书桌旁" "position" "55% 0%" "portraitPosition" "65% 38%")
   (dict "hero" "megumin-j89655" "portrait" "tsuki-official-36" "alt" "夕阳里的惠惠" "portraitAlt" "小仓朝日与朋友们" "position" "50% 55%" "portraitPosition" "50% 35%")
   (dict "hero" "yagakimi-6qk89w" "portrait" "tsuki-x1lqeo" "alt" "小糸侑与七海灯子走在树荫下" "portraitAlt" "樱小路露娜坐在书桌旁" "position" "50% 0%" "portraitPosition" "65% 38%")
@@ -15,26 +15,15 @@
   {{- $presets = $presets | append (dict "heroAsset" $heroEntry.asset "portraitAsset" $portraitEntry.asset "alt" $heroEntry.title "portraitAlt" $portraitEntry.title "position" $heroEntry.focal "portraitPosition" $portraitEntry.focal) -}}
 {{- end -}}
 {{- range $presets -}}
-  {{- $heroURL := "" -}}
-  {{- $portraitURL := "" -}}
-  {{- if .heroURL -}}
-    {{- $heroURL = .heroURL | relURL -}}
-    {{- $portraitURL = .portraitURL | relURL -}}
-  {{- else if .heroAsset -}}
-    {{- $hero := (resources.Get .heroAsset).Fit "1920x1200 webp q85" -}}
-    {{- $portrait := (resources.Get .portraitAsset).Fit "960x640 webp q85" -}}
-    {{- $heroURL = $hero.RelPermalink -}}
-    {{- $portraitURL = $portrait.RelPermalink -}}
-  {{- else -}}
-    {{- $hero := (resources.GetMatch (printf "characters/*/%s.*" .hero)).Fit "1920x1200 webp q85" -}}
-    {{- $portrait := (resources.GetMatch (printf "characters/*/%s.*" .portrait)).Fit "960x640 webp q85" -}}
-    {{- $heroURL = $hero.RelPermalink -}}
-    {{- $portraitURL = $portrait.RelPermalink -}}
-  {{- end -}}
-  {{- $covers = $covers | append (dict "hero" $heroURL "portrait" $portraitURL "alt" .alt "portraitAlt" .portraitAlt "position" .position "mobilePosition" (.mobilePosition | default .position) "portraitPosition" .portraitPosition) -}}
+  {{- $heroSource := .heroAsset | default (printf "characters/*/%s.*" .hero) -}}
+  {{- $portraitSource := .portraitAsset | default (printf "characters/*/%s.*" .portrait) -}}
+  {{- $hero := (resources.GetMatch $heroSource).Fit (.heroSize | default "1920x1200 webp q85") -}}
+  {{- $portrait := (resources.GetMatch $portraitSource).Fit "480x400 webp q85" -}}
+  {{- $covers = $covers | append (dict "hero" $hero.RelPermalink "portrait" $portrait.RelPermalink "alt" .alt "portraitAlt" .portraitAlt "position" .position "mobilePosition" (.mobilePosition | default .position) "portraitPosition" .portraitPosition) -}}
 {{- end -}}
 <script data-journal-cover-count="{{ len $covers }}">
 (() => {
+  if (window.journalTransitionPreview) return;
   const covers = {{ $covers | jsonify | safeJS }};
   // Keep Botan as the opening, then mix the expanded shelf on every visit.
   for (let i = covers.length - 1; i > 1; i--) {
@@ -46,14 +35,20 @@
   const scene = document.getElementById('journal-scene-cover');
   if (!hero || !portrait || covers.length < 2) return;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const connection = navigator.connection;
+  const panel = document.getElementById('journal-window');
   const compact = window.matchMedia('(max-width: 700px)');
   const positionFor = cover => compact.matches ? cover.mobilePosition : cover.position;
   const channels = [
     { element: hero, key: 'hero', offset: 0 },
     { element: portrait, key: 'portrait', offset: 1500 },
     { element: scene, key: 'hero', offset: 3000 }
-  ].filter(channel => channel.element).map(channel => ({ ...channel, index: 0, run: 0, switching: false }));
+  ].filter(channel => channel.element).map(channel => ({
+    ...channel, index: 0, next: 0, visible: !('IntersectionObserver' in window)
+  }));
   let cycleTimer;
+  let pageHidden = false;
+  const canPlay = () => !pageHidden && !document.hidden && !reducedMotion.matches && !connection?.saveData && !panel?.open;
   const positionForChannel = (channel, cover) => channel.key === 'portrait' ? cover.portraitPosition : positionFor(cover);
   const positionCurrent = () => {
     channels.forEach(channel => {
@@ -63,75 +58,79 @@
   };
   compact.addEventListener('change', positionCurrent);
   positionCurrent();
-  const load = src => new Promise((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = reject;
-    image.src = src;
-  });
   const advance = async channel => {
-    if (document.hidden || channel.switching) return;
-    channel.switching = true;
-    const run = ++channel.run;
-    const active = () => !document.hidden && run === channel.run;
-    const next = (channel.index + 1) % covers.length;
+    if (!canPlay() || !channel.visible || channel.overlay) return;
+    const next = (channel.next + 1) % covers.length;
     const cover = covers[next];
-    let image;
+    const image = new Image();
+    channel.next = next;
+    channel.overlay = image;
+    // A pause can discard this image at any point during decode or the fade.
+    const active = () => channel.overlay === image;
     try {
-      image = await load(cover[channel.key]);
+      image.fetchPriority = 'low';
+      image.src = cover[channel.key];
+      await image.decode();
       if (!active()) return;
       image.className = 'cappu-cover-next';
       image.alt = '';
       image.setAttribute('aria-hidden', 'true');
       image.style.objectPosition = positionForChannel(channel, cover);
-      channel.next = next;
-      channel.overlay = image;
       channel.element.parentElement.appendChild(image);
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       if (!active()) return;
       image.classList.add('is-visible');
-      await new Promise(resolve => setTimeout(resolve, reducedMotion.matches ? 0 : 700));
+      await new Promise(resolve => setTimeout(resolve, 700));
       if (!active()) return;
       channel.element.src = cover[channel.key];
       channel.element.alt = channel.key === 'portrait' ? cover.portraitAlt : cover.alt;
       channel.element.style.objectPosition = positionForChannel(channel, cover);
       channel.index = next;
     } catch {
-      // 某一张加载失败时保留它的旧图，其他位置继续轮播。
+      // 保留当前图，下一轮跳过加载失败的图片。
     } finally {
-      image?.remove();
-      if (run === channel.run) {
-        channel.overlay = null;
-        channel.switching = false;
-      }
+      image.remove();
+      if (active()) channel.overlay = null;
     }
   };
-  const schedule = () => {
-    clearTimeout(cycleTimer);
-    if (!document.hidden) cycleTimer = setTimeout(() => {
-      channels.forEach(channel => {
-        clearTimeout(channel.timer);
-        channel.timer = setTimeout(() => advance(channel), channel.offset);
-      });
-      schedule();
-    }, 6000);
-  };
-  const pause = () => {
-    clearTimeout(cycleTimer);
+  const sync = () => {
+    const enabled = canPlay();
     channels.forEach(channel => {
+      if (enabled && channel.visible) return;
       clearTimeout(channel.timer);
-      channel.run += 1;
       channel.overlay?.remove();
+      channel.overlay?.removeAttribute('src');
       channel.overlay = null;
-      channel.switching = false;
+      channel.next = channel.index;
     });
+    if (!enabled || !channels.some(channel => channel.visible)) {
+      clearInterval(cycleTimer);
+      cycleTimer = null;
+    } else if (!cycleTimer) {
+      cycleTimer = setInterval(() => {
+        channels.forEach(channel => {
+          if (channel.visible) channel.timer = setTimeout(() => advance(channel), channel.offset);
+        });
+      }, 6000);
+    }
   };
-  document.addEventListener('visibilitychange', () => {
-    pause();
-    if (!document.hidden) schedule();
-  });
-  window.addEventListener('pagehide', pause);
-  window.addEventListener('pageshow', event => { if (event.persisted) schedule(); });
-  schedule();
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        const channel = channels.find(item => item.element === entry.target);
+        channel.visible = entry.isIntersecting;
+      });
+      sync();
+    });
+    channels.forEach(channel => observer.observe(channel.element));
+  }
+  reducedMotion.addEventListener('change', sync);
+  connection?.addEventListener?.('change', sync);
+  window.addEventListener('journal:panel-open', sync);
+  panel?.addEventListener('close', sync);
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('pagehide', () => { pageHidden = true; sync(); });
+  window.addEventListener('pageshow', event => { if (event.persisted) { pageHidden = false; sync(); } });
+  sync();
 })();
 </script>

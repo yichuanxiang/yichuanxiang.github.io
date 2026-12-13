@@ -1,0 +1,77 @@
+{{- $toc := and (ne .Params.showtoc false) (ge (len .Fragments.Identifiers) 2) -}}
+{{- $hasCover := and (or .Params.cover.image .Params.thumbnail) (not (or .Params.cover.hidden .Params.cover.hiddenInSingle)) -}}
+<article class="post-single reading-page">
+  <header class="post-header story-heading{{ if not $hasCover }} story-heading--plain{{ end }}">
+    <div class="story-intro">
+      <nav class="story-path" aria-label="文章位置">
+        <a href="{{ "posts/" | relURL }}">{{ partial "station_icon.html" "book" }}手记</a>
+        {{ range first 1 (.GetTerms "tags") }}
+          <span aria-hidden="true">/</span><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+        {{ end }}
+        {{ if .Draft }}<span>草稿</span>{{ end }}
+      </nav>
+      <h1 class="post-title">{{ partial "story_title.html" . }}</h1>
+      {{ with .Description }}<p class="story-abstract">{{ . | htmlEscape | replaceRE "(《[^》]{1,14}》)" "<span>$1</span>" | safeHTML }}</p>{{ end }}
+      <div class="story-meta">
+        {{ if not (.Param "hideMeta") }}
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "station_icon.html" "calendar" }}{{ .Date.Format "2006.01.02" }}</time>
+          {{ if .Param "ShowReadingTime" }}<span>{{ partial "station_icon.html" "clock" }}{{ .ReadingTime }} 分钟</span>{{ end }}
+        {{ end }}
+        <div class="station-article-actions">
+          <button type="button" class="station-save" data-bookmark="{{ .RelPermalink }}" aria-pressed="false">{{ partial "station_icon.html" "bookmark" }}<span>收藏文章</span></button>
+        </div>
+      </div>
+    </div>
+    {{ if $hasCover }}
+    <div class="story-cover">
+      {{ partial "inner_page_art.html" (dict "page" . "position" .Params.cover.position) }}
+      <span class="reading-enlarge" aria-hidden="true">{{ partial "station_icon.html" "zoom" }}</span>
+    </div>
+    {{ end }}
+  </header>
+
+  <div class="reading-layout{{ if $toc }} reading-layout--indexed{{ end }}">
+    {{ if $toc }}
+      <aside class="reading-index" aria-label="文章目录">
+        <details>
+          <summary>{{ partial "station_icon.html" "contents" }}本篇目录</summary>
+          {{ .TableOfContents }}
+        </details>
+      </aside>
+      {{ $indexJS := resources.Get "js/reading-index.js" | minify | fingerprint }}
+      <script src="{{ $indexJS.RelPermalink }}" defer></script>
+    {{ end }}
+    <div class="reading-column">
+      <div class="post-content md-content">
+        {{ if .Param "disableAnchoredHeadings" }}{{ .Content }}{{ else }}{{ partial "anchored_headings.html" .Content }}{{ end }}
+      </div>
+      {{ partial "extend_post_content.html" . }}
+      <footer class="reading-footer">
+        <ul class="reading-tags">
+          {{ range .GetTerms "tags" }}<li><a href="{{ .RelPermalink }}"># {{ .LinkTitle }}</a></li>{{ end }}
+        </ul>
+        <div class="reading-footer-actions">
+          <a href="{{ "reading/" | relURL }}">{{ partial "station_icon.html" "bookmark" }} 阅读清单</a>
+          {{ if not site.Params.disableScrollToTop }}<a class="reading-top" href="#top">回到顶部<span aria-hidden="true">↑</span></a>{{ end }}
+        </div>
+      </footer>
+    </div>
+  </div>
+  {{ if .Param "ShowPostNavLinks" }}
+  <nav class="reading-next" aria-label="相邻手记">
+    {{ with .NextInSection }}
+      <a href="{{ .RelPermalink }}" rel="prev">
+        {{ partial "inner_page_art.html" (dict "page" . "size" "thumb") }}
+        <span><small>← 上一篇</small><strong>{{ .Title }}</strong></span>
+      </a>
+    {{ end }}
+    {{ with .PrevInSection }}
+      <a href="{{ .RelPermalink }}" rel="next">
+        {{ partial "inner_page_art.html" (dict "page" . "size" "thumb") }}
+        <span><small>下一篇 →</small><strong>{{ .Title }}</strong></span>
+      </a>
+    {{ end }}
+  </nav>
+  {{ end }}
+  {{ if .Param "comments" }}{{ partial "comments.html" . }}{{ end }}
+</article>

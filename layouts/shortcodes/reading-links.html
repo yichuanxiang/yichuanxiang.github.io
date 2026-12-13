@@ -1,0 +1,5 @@
+<nav class="reading-links" aria-label="文章相关资源">
+  {{- range split (trim .Inner "\n ") "\n" -}}
+    {{- with trim . "\r " -}}{{ . | $.Page.RenderString }}{{- end -}}
+  {{- end -}}
+</nav>

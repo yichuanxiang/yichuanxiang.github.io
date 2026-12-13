@@ -1,11 +1,13 @@
-{{- $filters := slice (dict "id" "all" "label" "全部") (dict "id" "随笔" "label" "生活随笔") (dict "id" "笔记" "label" "学习笔记") (dict "id" "服务器" "label" "服务器") (dict "id" "网络" "label" "网络") (dict "id" "博客" "label" "博客") (dict "id" "软件开发" "label" "软件开发") (dict "id" "电力电子" "label" "电力电子") -}}
-{{- if eq . "workshop" -}}
-  {{- $filters = slice (dict "id" "all" "label" "全部") (dict "id" "服务器" "label" "服务器") (dict "id" "网络" "label" "网络") (dict "id" "博客" "label" "博客") (dict "id" "软件开发" "label" "软件开发") (dict "id" "电力电子" "label" "电力电子") -}}
-{{- end -}}
+{{- $filters := slice "all" "游戏" "机器人" "随笔" "笔记" "服务器" "网络" "博客" "软件开发" "电力电子" -}}
+{{- if eq . "workshop" -}}{{- $filters = complement (slice "随笔" "笔记") $filters -}}{{- end -}}
+{{- $labels := dict "all" "全部" "随笔" "生活随笔" "笔记" "学习笔记" -}}
 <div class="station-filters" role="group" aria-label="按主题筛选手记">
-  {{- range $filters -}}
-  <button type="button" data-post-filter="{{ .id }}" aria-pressed="{{ if eq .id "all" }}true{{ else }}false{{ end }}">{{ .label }} <span data-filter-count="{{ .id }}"></span></button>
-  {{- end -}}
+  {{- range $i, $id := $filters }}
+  {{- if eq $i 3 }}
+  <button type="button" class="station-filter-more" aria-expanded="false">更多主题 <span aria-hidden="true">⌄</span></button>
+  {{- end }}
+  <button type="button" data-post-filter="{{ $id }}" aria-pressed="{{ eq $id "all" }}">{{ index $labels $id | default $id }} <span data-filter-count="{{ $id }}"></span></button>
+  {{- end }}
   <span class="station-filter-status" role="status" aria-live="polite"></span>
 </div>
-<noscript><p>按主题浏览：<a href="{{ "tags/" | relURL }}">全部主题</a></p></noscript>
+<noscript><style>.station-filters,.station-save{display:none}</style><p>按主题浏览：<a href="{{ "tags/" | relURL }}">全部主题</a></p></noscript>

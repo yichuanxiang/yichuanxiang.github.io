@@ -1,0 +1,36 @@
+{{ define "main" }}
+{{- if eq .Section "posts" -}}
+  {{ partial "reading_article.html" . }}
+{{- else -}}
+  {{- $key := .File.ContentBaseName -}}
+  <article class="station-page journal-page journal-page--{{ $key }}">
+    {{ partial "section_heading.html" (dict "page" . "key" $key) }}
+    {{ if eq $key "about" }}
+      <div class="about-note">
+        <div class="about-name">
+          <img src="{{ "images/avatar-yichuanxiang.jpg" | relURL }}" alt="" width="60" height="60">
+          <strong>仪传祥</strong>
+          <a href="{{ "guestbook/" | relURL }}">{{ partial "station_icon.html" "message" }} 留个言</a>
+        </div>
+        <div class="post-content md-content">{{ .Content }}</div>
+      </div>
+      <section aria-labelledby="album-title" class="about-album">
+        <header><h2 id="album-title">{{ partial "station_icon.html" "flower" }}小站里的《上伊那牡丹》</h2>
+          <a href="{{ "gallery/" | relURL }}">更多插画 →</a>
+        </header>
+        <div class="about-prints">
+          {{ range slice (slice "17" "从楼梯上探头的女孩") (slice "19" "木柜和音箱旁的女孩") (slice "20" "窗边弹吉他的女孩") (slice "21" "楼梯旁的午后") (slice "29" "围坐在一起的朋友") }}
+            {{ $img := resources.Get (printf "images/scene-%s.jpg" (index . 0)) }}
+            {{ $out := $img.Fit "450x560 webp q82" }}
+            <img data-enlarge alt="{{ index . 1 }}" src="{{ $out.RelPermalink }}" data-full="{{ $img.RelPermalink }}" width="{{ $out.Width }}" height="{{ $out.Height }}" loading="lazy">
+          {{ end }}
+        </div>
+      </section>
+    {{ else if eq $key "classroom" }}
+      <div class="classroom-stories">{{ .Content }}</div>
+    {{ else }}
+      <div class="post-content md-content">{{ partial "anchored_headings.html" .Content }}</div>
+    {{ end }}
+  </article>
+{{- end -}}
+{{ end }}

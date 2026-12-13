@@ -1,0 +1,18 @@
+{{ define "main" }}
+{{ $terms := .Data.Terms.ByCount }}
+<section class="station-page journal-tags">
+  {{ partial "section_heading.html" (dict "page" . "key" "tags" "title" "文章主题" "description" (printf "从 %d 个主题里挑一个，看看相关手记。" (len $terms))) }}
+  <nav class="station-page-nav" aria-label="浏览文章">
+    <a href="{{ "archives/" | relURL }}">按时间</a>
+    <a aria-current="page" href="{{ .RelPermalink }}">按主题</a>
+    <a href="{{ "posts/" | relURL }}">所有手记 →</a>
+  </nav>
+  <ul class="topic-directory">
+    {{ range $terms }}
+      <li><a href="{{ .Page.RelPermalink }}"><span>{{ .Page.LinkTitle }}</span><small>{{ .Count }} 篇</small></a></li>
+    {{ else }}
+      <li>还没有公开的主题。</li>
+    {{ end }}
+  </ul>
+</section>
+{{ end }}

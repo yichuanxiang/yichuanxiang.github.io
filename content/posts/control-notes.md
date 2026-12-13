@@ -4,9 +4,8 @@ date: 2026-09-21T23:21:27+08:00
 description: "典型环节的频率特性，重点是振荡环节与二阶复合微分的对数频率特性"
 tags: ["自动控制原理", "笔记", "频域分析"]
 cover:
-  image: "/images/bode-notes-1.jpg"
-  alt: "对数频率特性手写笔记"
-  hiddenInSingle: true
+  image: "/illustrations/notebook.webp"
+  alt: "阳光下摊开的方格笔记本插画"
 ---
 
 这两页是自动控制原理的频域分析笔记，记了典型环节的频率特性。整理在这里，查公式和曲线时可以直接翻看原图。

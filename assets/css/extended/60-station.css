@@ -1,7 +1,4 @@
 /* 可探索的小站入口，与暖色手账共用色板。 */
-body .header-nav { row-gap: 0; }
-body .header .menu { column-gap: 1.4rem; }
-body .header .menu a { font-size: .82rem; }
 .station-shortcuts {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-column: 1 / -1; padding: .9rem 0; border-block: 1px solid var(--line-soft);
@@ -76,13 +73,10 @@ body .searchResults li { margin-block: .8rem; padding: 1.15rem; border: 1px soli
 body .searchResults li.focus { border-color: var(--wine); }
 .station-search-status { margin-top: 1rem; color: var(--muted); font-size: .8rem; line-height: 1.8; }
 @media (max-width: 1100px) {
-  body .header .menu { column-gap: 1.1rem; }
   .station-shortcuts > a { padding-inline: .8rem; gap: .55rem; }
   .station-shortcuts small { font-size: .65rem; }
 }
 @media (max-width: 700px) {
-  body .header .menu { width: 100%; min-width: 0; flex-wrap: wrap; overflow: visible; column-gap: 1.3rem; padding-bottom: .55rem; }
-  body .header .menu a { line-height: 1.35rem; }
   .station-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem 0; }
   .station-shortcuts > a, .station-shortcuts > a:first-child { padding: .65rem .5rem; }
   .station-shortcuts > a:nth-child(2) { border-right: 0; }

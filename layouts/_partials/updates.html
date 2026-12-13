@@ -1,0 +1,26 @@
+{{- $items := slice -}}
+{{- range hugo.Data.updates -}}
+  {{- $items = $items | append (dict "date" .date "change" .) -}}
+{{- end -}}
+{{- range where site.RegularPages "Section" "posts" -}}
+  {{- $items = $items | append (dict "date" (.Date.Format "2006-01-02") "post" .) -}}
+{{- end -}}
+<div class="update-timeline">
+  {{ range sort $items "date" "desc" }}
+    <article data-corner-item="{{ if .post }}post{{ else }}update{{ end }}">
+      <time datetime="{{ .date }}">{{ .date }}</time>
+      {{ with .post }}
+        <span class="update-type">新手记</span>
+        {{ partial "inner_page_art.html" (dict "page" . "size" "thumb") }}
+        <h2><a href="{{ .RelPermalink }}">{{ partial "story_title.html" . }}</a></h2>
+        <p>{{ .Description | default (.Summary | plainify | truncate 100) }}</p>
+      {{ end }}
+      {{ with .change }}
+        <span class="update-type">小站更新</span>
+        <h2>{{ .title }}</h2>
+        <p>{{ .text }}</p>
+        <a href="{{ .path | relURL }}">{{ .action }} →</a>
+      {{ end }}
+    </article>
+  {{ end }}
+</div>

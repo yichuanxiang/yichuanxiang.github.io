@@ -1,0 +1,15 @@
+{{ define "main" }}
+<section class="station-page search-page">
+{{ partial "section_heading.html" (dict "page" . "key" "search") }}
+
+<div id="searchbox" class="searchbox" role="search">
+  <input id="searchInput" type="search" disabled autocomplete="off" maxlength="64"
+         placeholder="{{ .Params.placeholder }}" aria-label="站内搜索" aria-controls="searchResults">
+  <p class="station-search-status" role="status"></p>
+  <button id="searchRetry" type="button" hidden>重新加载</button>
+  <a id="searchBrowse" href="{{ "posts/" | relURL }}" hidden>浏览所有手记 →</a>
+  <noscript><p>站内搜索需要启用 JavaScript。也可以<a href="{{ "posts/" | relURL }}">浏览所有手记</a>。</p></noscript>
+  <ul id="searchResults" class="searchResults" aria-label="搜索结果"></ul>
+</div>
+</section>
+{{ end }}

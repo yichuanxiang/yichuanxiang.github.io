@@ -1,0 +1,7 @@
+{{ $entry := index hugo.Data.article_art (.Get 0) }}
+{{ $img := resources.Get $entry.asset }}
+{{ $preview := $img.Fit "1260x800 webp q84" }}
+<figure class="illustrated-quote">
+  <img src="{{ $preview.RelPermalink }}" data-full="{{ $img.RelPermalink }}" width="{{ $preview.Width }}" height="{{ $preview.Height }}" alt="{{ $entry.title }}" loading="lazy" decoding="async">
+  <figcaption>{{ .Inner | .Page.RenderString }}</figcaption>
+</figure>

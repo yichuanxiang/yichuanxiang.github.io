@@ -1,0 +1,34 @@
+{{ define "main" }}
+{{- $pages := where site.RegularPages "Section" "posts" }}
+<section class="station-page journal-archive">
+  {{ partial "section_heading.html" (dict "page" . "key" "archives" "description" (printf "按月份翻阅全部 %d 篇手记。" (len $pages))) }}
+  <nav class="station-page-nav" aria-label="浏览文章">
+    <a aria-current="page" href="{{ "archives/" | relURL }}">按时间</a>
+    <a href="{{ "tags/" | relURL }}">按主题</a>
+    <a href="{{ "posts/" | relURL }}">所有手记 →</a>
+  </nav>
+  {{ range $pages.GroupByPublishDate "2006" }}
+    {{- $year := .Key -}}
+    <section class="archive-volume">
+      <h2 id="{{ $year }}"><a href="#{{ $year }}">{{ $year }}</a><span>{{ len .Pages }} 篇</span></h2>
+      <div>
+        {{ range .Pages.GroupByDate "January" }}
+          <section class="archive-chapter">
+            <h3 id="{{ $year }}-{{ .Key }}"><a href="#{{ $year }}-{{ .Key }}">{{ (index .Pages 0).Date.Format "1月" }}</a></h3>
+            <div>
+              {{ range .Pages }}
+                <a class="archive-story" href="{{ .RelPermalink }}">
+                  <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "01.02" }}</time>
+                  {{ partial "inner_page_art.html" (dict "page" . "size" "tiny") }}
+                  <strong>{{ partial "story_title.html" . }}</strong>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              {{ end }}
+            </div>
+          </section>
+        {{ end }}
+      </div>
+    </section>
+  {{ end }}
+</section>
+{{ end }}

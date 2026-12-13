@@ -1,0 +1,13 @@
+{{- $page := .page -}}
+{{- $key := .key -}}
+{{- $entry := index hugo.Data.journal_sections $key | default hugo.Data.journal_sections.notes -}}
+<header class="section-heading">
+  <div class="section-copy">
+    {{ with .eyebrow }}<span class="section-eyebrow">{{ . }}</span>{{ end }}
+    <h1>{{ .title | default $page.Title }}</h1>
+    {{ with .description | default $page.Description }}<p>{{ . }}</p>{{ end }}
+  </div>
+  <div class="section-art">
+    {{ partial "inner_page_art.html" (dict "art" $entry.art "position" $entry.position "size" "section") }}
+  </div>
+</header>

@@ -1,20 +1,66 @@
-/* 装饰图片融进原有首页；桌面使用宽屏布局，文章保持阅读宽度。 */
-.cappu-home-shell .cappu-profile h1 { font-size: clamp(2.3rem, 4vw, 3.25rem); text-wrap: balance; }
-.cappu-home-shell .cappu-profile__portrait img { object-position: 62% 28%; }
-.cappu-home-shell .cappu-feature__art img {
-  position: absolute; inset: 0; display: block;
-  object-position: 48% center;
+/* The cover and the taped print have independent cross-fades. */
+body.list { background: var(--paper); }
+body .main:has(.cappu-home-shell) {
+  --main-width: var(--nav-width);
+  display: grid; grid-template-columns: minmax(0,1fr); gap: 1.5rem; padding-top: 1.5rem;
+}
+body .main .cappu-home-shell {
+  position: relative; isolation: isolate; display: block; margin: 0; overflow: hidden;
+  border-radius: 1.3rem; background: var(--paper-raised); border: 1px solid var(--line-soft);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--shadow) 35%, transparent);
+}
+body .cappu-home-shell .cappu-feature__art {
+  position: absolute; inset: 0 0 0 34%; aspect-ratio: auto; margin: 0; z-index: -1;
+}
+.cappu-home-shell .cappu-feature__art img { position: absolute; inset: 0; display: block; object-position: 18% center; }
+.cappu-home-shell .cappu-feature__art::after {
+  position: absolute; content: ""; inset: 0; z-index: 2;
+  background: linear-gradient(90deg,var(--paper-raised), color-mix(in srgb,var(--paper-raised) 88%,transparent) 8%,transparent 40%);
 }
 .cappu-home-shell img.cappu-cover-next {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; opacity: 0; pointer-events: none;
-  transition: opacity 700ms ease;
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; pointer-events: none; transition: opacity 700ms ease;
 }
 .cappu-home-shell img.cappu-cover-next.is-visible { opacity: 1; }
-@media (min-width: 1280px) {
-  html:root { --main-width: 84rem; --nav-width: 84rem; }
-  body .main:has(.cappu-home-shell) > .post-entry { grid-column: span 4; }
-  body .main:has(.cappu-home-shell) > .post-entry .entry-header h2 { max-width: 100%; font-size: 1.55rem; }
+.cover-intro { padding: clamp(2.4rem,4vw,3.8rem) 0 clamp(2.4rem,4vw,3.8rem) 4.6%; }
+.cover-intro h1 { font: 700 clamp(2rem,3.65vw,3rem)/1.35 var(--font-display); letter-spacing: .03em; margin: .9rem 0 .65rem; }
+.cover-intro p { font-size: 1rem; color: var(--ink-soft); letter-spacing: .035em; }
+.cover-index { display: flex; align-items: center; gap: .85rem; color: var(--wine); font-size: .85rem; letter-spacing: .05em; }
+.cover-index a { color: inherit; padding-block: .4rem; }
+.cover-index a:hover { text-decoration: underline; text-underline-offset: .25rem; }
+.cover-index a::after { content: "·"; margin-left: .85rem; }
+.cover-actions { display: flex; gap: .8rem; margin-top: 1.9rem; }
+.cover-actions .cappu-action { gap: .7rem; font-weight: 500; border-color: var(--line); color: var(--ink); }
+.cover-actions .cappu-action--primary { color: var(--paper-raised); border-color: var(--wine); background: var(--wine); box-shadow: none; }
+.cover-actions .cappu-action:hover { border-color: var(--wine); color: var(--wine-deep); }
+.cover-actions .cappu-action--primary:hover { color: var(--paper-raised); background: var(--wine-deep); }
+.cover-photo {
+  --edge: .46rem; --caption: 1.6rem; position: absolute; margin: 0; bottom: 9%; right: 3.2%; transform: rotate(7deg);
+  width: clamp(6rem,10vw,8.6rem); aspect-ratio: 4/5; background: #fffaf0; padding: var(--edge) var(--edge) var(--caption);
+}
+.cover-photo img, .cover-photo img.cappu-cover-next { position: absolute; top: var(--edge); left: var(--edge); width: calc(100% - 2 * var(--edge)); height: calc(100% - var(--edge) - var(--caption)); object-fit: cover; }
+.cover-photo figcaption { position: absolute; bottom: 0; left: 0; width: 100%; text-align: center; font: .65rem/var(--caption) var(--font-display); letter-spacing: .1em; color: #665449; }
+.cover-photo::after {
+  content: ""; position: absolute; top: -.4rem; left: 22%; width: 56%; height: 1rem; transform: rotate(-13deg);
+  background: repeating-linear-gradient(135deg,#f1ddbade 0 4px,#ddc298d4 4px 8px);
+}
+@media (max-width: 700px) {
+  body .main:has(.cappu-home-shell) { padding-top: .9rem; gap: .8rem; }
+  body .main .cappu-home-shell { border-radius: 1rem; }
+  body .cappu-home-shell .cappu-feature__art { inset: 0 0 auto; height: clamp(11rem,47vw,15rem); }
+  .cappu-home-shell .cappu-feature__art img { object-position: 20% center; }
+  .cappu-home-shell .cappu-feature__art::after { background: linear-gradient(0deg,var(--paper-raised),transparent 36%); }
+  .cover-photo { width: 4.65rem; top: 2.3rem; bottom: auto; right: 6%; --edge: .26rem; --caption: .92rem; }
+  .cover-photo figcaption { font-size: .48rem; }
+  .cover-photo::after { height: .65rem; }
+  .cover-intro { padding: calc(clamp(11rem,47vw,15rem) - .7rem) 1.2rem 1.35rem; }
+  .cover-index { gap: .4rem; white-space: nowrap; }
+  .cover-index a::after { margin-left: .4rem; }
+  .cover-index { font-size: clamp(.66rem, 3.15vw, .78rem); }
+  .cover-intro h1 { font-size: clamp(1.55rem,7.4vw,2.2rem); margin: .15rem 0 .4rem; }
+  .cover-intro p { font-size: .9rem; }
+  .cover-actions { margin-top: 1.15rem; }
+  .cover-actions .cappu-action { padding-inline: .9rem; min-height: 44px; gap: .35rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cappu-home-shell img.cappu-cover-next { transition: none; }

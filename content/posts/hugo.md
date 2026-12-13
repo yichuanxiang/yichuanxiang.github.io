@@ -4,12 +4,9 @@ date: 2026-08-21T12:00:00+08:00
 description: "在平板上用 Hugo + PaperMod 搭博客"
 tags: ["博客", "Hugo"]
 cover:
-  image: "/images/scene-19.jpg"
-  alt: "架子上的旧机器"
-  hiddenInSingle: true
+  image: "/illustrations/blog.webp"
+  alt: "傍晚在窗边写博客的桌面插画"
 ---
-
-![架子上的旧机器](/images/scene-19.jpg)
 
 这个博客最初搭在小米平板 3 上。平板运行 Alpine Linux，仓库里有 ARM64 版本的 Hugo，直接用 `apk add hugo` 安装就行。
 

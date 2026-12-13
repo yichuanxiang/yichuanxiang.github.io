@@ -128,8 +128,10 @@
       const path = new URL(iframe.contentWindow.location.href);
       path.searchParams.delete('panel');
       fullPage.href = path.href;
-      title.textContent = doc.querySelector('h1')?.textContent || link.dataset.deskPanel;
-      iframe.title = title.textContent;
+      iframe.title = doc.querySelector('h1')?.textContent || link.dataset.deskPanel;
+      const trail = [...doc.querySelectorAll('.story-path a')].map(item => item.textContent.trim());
+      title.textContent = trail.length ? trail.join(' · ') : iframe.title;
+      doc.querySelector('#searchInput')?.focus({ preventScroll: true });
     });
     iframe.src = url.href;
     content.append(iframe);

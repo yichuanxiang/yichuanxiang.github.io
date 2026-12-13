@@ -91,7 +91,6 @@
     const page = document.createElement('html');
     for (const attr of root.attributes) if (attr.name !== 'id') page.setAttribute(attr.name, attr.value);
     const head = document.createElement('head');
-    document.head.querySelectorAll('meta[name="journal-inner-art"]').forEach(meta => head.append(meta.cloneNode(true)));
     const style = document.createElement('style');
     style.textContent = css.replace(/html:root\b/g, 'html').replace(/:root\b/g, 'html') + '\n* { animation: none !important; transition: none !important; } body { margin: 0 !important; }';
     const body = document.createElement('body'); body.className = document.body.className;
@@ -224,21 +223,6 @@
         page.querySelectorAll('script').forEach(script => {
           if (/\/(journal-genjutsu(?:-composite)?|journal-petals|music-player|journal-shaders)[.-]/.test(script.getAttribute('src') || '') || script.textContent.includes('journal-petal-arrival')) script.remove();
         });
-        // Match the header's static paper layout without starting a second GPU renderer.
-        if (!page.querySelector('[data-journal-light="hero"]')) {
-          const header = page.querySelector('.station-page-header, .page-header, .post-header');
-          if (header) {
-            header.classList.add('journal-lit-header');
-            if (!header.querySelector('.journal-shader-surface--paper')) {
-              const paper = page.createElement('div');
-              paper.className = 'journal-shader-surface journal-shader-surface--paper';
-              paper.dataset.journalLight = 'paper'; paper.setAttribute('aria-hidden', 'true');
-              const canvas = page.createElement('canvas');
-              canvas.className = 'journal-shader-canvas'; canvas.setAttribute('aria-hidden', 'true');
-              paper.append(canvas); header.append(paper);
-            }
-          }
-        }
         page.querySelectorAll('base').forEach(node => node.remove());
         const base = page.createElement('base'); base.href = destination.href;
         const bootstrap = page.createElement('script');

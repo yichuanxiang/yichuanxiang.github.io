@@ -1,0 +1,6 @@
+<article class="course">
+  {{ with site.GetPage (printf "/posts/%s" (.Get 0)) }}
+    {{ partial "inner_page_art.html" (dict "page" . "size" "shelf") }}
+  {{ end }}
+  <div>{{ .Inner | .Page.RenderString (dict "display" "block") }}</div>
+</article>

@@ -1,0 +1,37 @@
+.main > .page-header:has(+ #searchbox) { margin-inline: auto; }
+.searchbox .station-search-status { min-height: 1.8em; }
+.searchbox :is(#searchRetry, #searchBrowse) {
+  margin: .65rem 1rem 0 0;
+  color: var(--wine);
+  font-size: .88rem;
+}
+.searchbox #searchRetry {
+  min-height: 44px;
+  padding: .55rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  background: var(--paper-raised);
+  cursor: pointer;
+}
+.searchbox #searchBrowse:hover { text-decoration: underline; }
+.searchbox .searchResults { margin: 1rem 0 0; }
+.searchbox .searchResults:empty { display: none; }
+.searchbox .searchResults li { margin: 0; padding: 0; }
+.searchbox .searchResults li:is(:hover, :focus-within) { border-color: var(--wine); }
+.searchbox .searchResults .entry-link {
+  position: static;
+  display: block;
+  width: 100%;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+  border-radius: inherit;
+}
+.searchbox .searchResults .entry-link span {
+  display: block;
+  margin-top: .4rem;
+  color: var(--ink-soft);
+  font-size: .88rem;
+  line-height: 1.8;
+}
+.searchbox .searchResults mark { background: var(--wine-soft); color: var(--wine); }

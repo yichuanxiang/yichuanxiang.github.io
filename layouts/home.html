@@ -1,0 +1,62 @@
+{{ define "main" }}
+  {{- $posts := where site.RegularPages "Section" "posts" -}}
+  {{- $posts = where $posts "Params.hiddenInHomeList" "!=" true -}}
+  {{ partial "home_info.html" . }}
+  <div class="home-journal">
+    <section class="home-notes" id="recent-notes" aria-labelledby="recent-title">
+      <header class="home-heading">
+        <h2 id="recent-title">{{ partial "station_icon.html" "book" }}最近手记</h2>
+        <a href="{{ "posts/" | relURL }}">全部手记 <span aria-hidden="true">→</span></a>
+      </header>
+      {{ partial "station_filters.html" "notes" }}
+      <div data-home-notes>
+        {{ range $index, $post := $posts.ByDate.Reverse }}
+          <article class="home-entry" data-post-path="{{ .RelPermalink }}" {{ if ge $index 5 }}data-older hidden{{ end }}>
+            {{ partial "inner_page_art.html" (dict "page" . "size" "thumb") }}
+            <div class="home-entry__copy">
+              <div class="home-entry__meta">
+                <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+                {{ range first 2 (.Params.tags | default slice) }}<span>{{ . }}</span>{{ end }}
+                {{ if .Draft }}<strong>草稿</strong>{{ end }}
+              </div>
+              <h3><a href="{{ .RelPermalink }}">{{ partial "story_title.html" . }}</a></h3>
+              {{ if not .Params.hideSummary }}<p>{{ .Description | default (.Summary | plainify | truncate 100) }}</p>{{ end }}
+            </div>
+            <button type="button" class="station-save" data-bookmark="{{ .RelPermalink }}" aria-pressed="false" aria-label="收藏{{ .Title }}">{{ partial "station_icon.html" "bookmark" }}<span>收藏</span></button>
+          </article>
+        {{ else }}
+          <p class="station-empty">还没有公开的手记。</p>
+        {{ end }}
+      </div>
+      <div class="station-empty" data-station-empty hidden><p>这个主题暂时还没有手记。</p><button type="button" data-post-filter="all">查看全部</button></div>
+      {{ if gt (len $posts) 5 }}
+        <a href="{{ "posts/" | relURL }}" class="home-more" data-home-more>展开其余 {{ sub (len $posts) 5 }} 篇手记 <span aria-hidden="true">↓</span></a>
+      {{ end }}
+    </section>
+
+    <aside class="home-corners" aria-labelledby="corners-title">
+      <header class="home-heading">
+        <h2 id="corners-title">{{ partial "station_icon.html" "flower" }}逛逛小站</h2>
+        <a href="#explore-desk">更多 <span aria-hidden="true">↓</span></a>
+      </header>
+      {{ $gallery := (resources.Get "characters/yagakimi/yagakimi-ymvkdk.jpg").Fit "720x480 webp q82" }}
+      {{ $tarot := (resources.Get "play/tarot/assets/tarot-hero.webp").Fit "480x320 webp q82" }}
+      <a class="corner-print" href="{{ "gallery/" | relURL }}">
+        <img src="{{ $gallery.RelPermalink }}" alt="" width="{{ $gallery.Width }}" height="{{ $gallery.Height }}" loading="lazy">
+        <strong>插画图库</strong><span aria-hidden="true">↗</span>
+      </a>
+      <a class="corner-print" href="{{ "play/tarot/" | relURL }}">
+        <img src="{{ $tarot.RelPermalink }}" alt="" width="{{ $tarot.Width }}" height="{{ $tarot.Height }}" loading="lazy">
+        <strong>月见塔罗</strong><span aria-hidden="true">↗</span>
+      </a>
+      <nav class="home-links" aria-label="常用入口">
+        <a href="{{ "classroom/" | relURL }}">{{ partial "station_icon.html" "activity" }}课堂演示</a>
+        <a href="{{ "focus/" | relURL }}" data-desk-panel="专注角">{{ partial "station_icon.html" "clock" }}听雨与专注</a>
+        <a href="{{ "reading/" | relURL }}" data-desk-panel="阅读清单">{{ partial "station_icon.html" "bookmark" }}阅读清单 <span class="station-saved-count">0</span></a>
+        <a href="{{ "guestbook/" | relURL }}" data-desk-panel="留个招呼">{{ partial "station_icon.html" "message" }}留个招呼</a>
+      </nav>
+    </aside>
+  </div>
+  {{ partial "journal_desk.html" . }}
+  {{ partial "decorative_covers.html" . }}
+{{ end }}

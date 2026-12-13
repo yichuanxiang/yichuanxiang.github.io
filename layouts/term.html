@@ -1,0 +1,20 @@
+{{ define "main" }}
+{{- $pager := .Paginate .Pages.ByDate.Reverse 30 -}}
+<section class="station-page topic-notes">
+  {{ partial "section_heading.html" (dict "page" . "key" "tags" "title" .LinkTitle "description" (printf "这个主题下有 %d 篇手记。" (len .Pages))) }}
+  <nav class="station-page-nav" aria-label="手记主题">
+    <a href="{{ "tags/" | relURL }}">← 全部主题</a>
+    <a href="{{ "posts/" | relURL }}">所有手记</a>
+    <a href="{{ "reading/" | relURL }}">阅读清单 <span class="station-saved-count">0</span></a>
+  </nav>
+  <div class="station-note-list" data-note-list>
+    {{ range $pager.Pages }}{{ partial "note_row.html" (dict "page" .) }}{{ end }}
+  </div>
+  {{ if gt $pager.TotalPages 1 }}
+    <nav class="station-page-nav" aria-label="主题分页">
+      {{ with $pager.Prev }}<a href="{{ .URL }}">← 上一页</a>{{ end }}
+      {{ with $pager.Next }}<a href="{{ .URL }}">下一页 →</a>{{ end }}
+    </nav>
+  {{ end }}
+</section>
+{{ end }}

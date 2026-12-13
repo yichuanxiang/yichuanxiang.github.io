@@ -49,7 +49,7 @@ html body .cappu-home-shell {
   outline: 1px solid rgba(255, 239, 209, .48);
   outline-offset: -1px;
 }
-html body .cappu-home-shell .cappu-profile__portrait {
+html body .cappu-home-shell .cover-photo {
   box-shadow: 0 13px 30px rgba(48, 32, 22, .32), inset 0 0 0 1px rgba(255, 255, 255, .65);
 }
 html body .journal-light-motes {
@@ -90,9 +90,6 @@ html:root body :is(.station-page-header, .page-header, .post-header).journal-lit
   border-radius: 1.15rem;
   background: linear-gradient(110deg, var(--paper-raised) 28%, color-mix(in srgb, var(--wine-soft) 35%, var(--paper-raised)) 68%, color-mix(in srgb, var(--paper-warm) 65%, var(--paper-raised)));
 }
-html:root:has(meta[name="journal-inner-art"]) body :is(.station-page-header, .page-header, .post-header) {
-  background: linear-gradient(110deg, var(--paper-raised) 28%, color-mix(in srgb, var(--wine-soft) 35%, var(--paper-raised)) 68%, color-mix(in srgb, var(--paper-warm) 65%, var(--paper-raised)));
-}
 html body .journal-shader-surface--paper {
   z-index: -2;
   background: linear-gradient(115deg, transparent 15%, rgba(246, 220, 192, .18) 60%, rgba(242, 205, 209, .24));
@@ -117,8 +114,8 @@ html body .station-shortcuts.journal-desk > .desk-portal:focus-visible {
   outline-offset: 5px;
   box-shadow: 0 0 0 4px var(--paper), 0 9px 24px var(--shadow);
 }
-html body .cappu-home-shell :is(.cappu-action, .home-quick-links a, .cappu-profile__status a):focus-visible {
-  outline: 2px solid #fff1d5;
+html body .cappu-home-shell .cappu-action:focus-visible {
+  outline: 2px solid var(--focus);
   outline-offset: 5px;
 }
 @media (hover: hover) and (pointer: fine) {

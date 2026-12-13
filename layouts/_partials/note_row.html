@@ -1,0 +1,15 @@
+<article class="station-list-row" data-post-path="{{ .page.RelPermalink }}"{{ if .savedOnly }} hidden{{ end }}>
+  {{ with .page }}
+    {{ partial "inner_page_art.html" (dict "page" . "size" "thumb") }}
+    <div class="station-row-main">
+      <div class="station-row-info">
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+        <span>{{ .ReadingTime }} 分钟</span>
+      </div>
+      <h2><a href="{{ .RelPermalink }}">{{ partial "story_title.html" . }}</a></h2>
+      {{ if not .Params.hideSummary }}<p>{{ .Description | default (.Summary | plainify | truncate 100) }}</p>{{ end }}
+      <div class="station-row-tags">{{ range .GetTerms "tags" }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}</div>
+    </div>
+    <button type="button" class="station-save" data-bookmark="{{ .RelPermalink }}" aria-pressed="false" aria-label="收藏{{ .Title }}">{{ partial "station_icon.html" "bookmark" }}<span>收藏</span></button>
+  {{ end }}
+</article>

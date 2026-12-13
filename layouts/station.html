@@ -11,11 +11,7 @@
   {{- $posts = $selected -}}
 {{- end -}}
 <section class="station-page" data-station-kind="{{ $kind }}">
-  <header class="station-page-header">
-    <span class="cappu-eyebrow">仪传祥的小站</span>
-    <h1>{{ .Title }}</h1>
-    <p>{{ .Description }}</p>
-  </header>
+  {{ partial "section_heading.html" (dict "page" . "key" $kind) }}
   <nav class="station-page-nav" aria-label="小站分区">
     <a href="{{ "posts/" | relURL }}" {{ if eq $kind "notes" }}aria-current="page"{{ end }}>所有手记</a>
     <a href="{{ "workshop/" | relURL }}" {{ if eq $kind "workshop" }}aria-current="page"{{ end }}>技术折腾</a>
@@ -30,15 +26,7 @@
   {{ end }}
   <div class="station-note-list" data-note-list>
     {{ range $posts.ByDate.Reverse }}
-    <article class="station-list-row" data-post-path="{{ .RelPermalink }}" {{ if eq $kind "reading" }}hidden{{ end }}>
-      <div class="station-row-main">
-        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
-        <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
-        <p>{{ .Description | default (.Summary | plainify | truncate 100) }}</p>
-        <div class="station-row-tags">{{ range .GetTerms "tags" }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}</div>
-      </div>
-      <button type="button" class="station-save" data-bookmark="{{ .RelPermalink }}" aria-pressed="false">{{ partial "station_icon.html" "bookmark" }}<span>收藏</span></button>
-    </article>
+    {{ partial "note_row.html" (dict "page" . "savedOnly" (eq $kind "reading")) }}
     {{ end }}
   </div>
   <div class="station-empty" data-station-empty {{ if ne $kind "reading" }}hidden{{ end }}>

@@ -1,0 +1,34 @@
+{{- /* Keep the original for the viewer. Downsize large scans only in the text. */ -}}
+{{- $url := urls.Parse .Destination -}}
+{{- $src := $url.String -}}
+{{- $image := false -}}
+{{- if not $url.IsAbs -}}
+  {{- $path := strings.TrimPrefix "/" (strings.TrimPrefix "./" $url.Path) -}}
+  {{- $image = or (.PageInner.Resources.Get $path) (resources.Get $path) -}}
+  {{- with $image -}}
+    {{- $src = .RelPermalink -}}
+    {{- with $url.RawQuery }}{{ $src = printf "%s?%s" $src . }}{{ end -}}
+    {{- with $url.Fragment }}{{ $src = printf "%s#%s" $src . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- $full := $src -}}
+{{- $label := .PlainText -}}
+{{- if .IsBlock -}}<figure class="reading-figure"><div class="reading-figure__image">{{- end -}}
+<img
+  {{- if and $image (ne $image.MediaType.SubType "svg") }}
+    width="{{ $image.Width }}" height="{{ $image.Height }}"
+    {{- if and .IsBlock (gt $image.Width 1500) (in (slice "jpeg" "png" "webp") $image.MediaType.SubType) -}}
+      {{- $src = ($image.Resize "1500x webp q92").RelPermalink -}}
+      {{- $small := $image.Resize "800x webp q90" }}
+      srcset="{{ $small.RelPermalink }} 800w, {{ $src }} 1500w" sizes="(max-width: 760px) 92vw, 740px"
+      data-full="{{ $full }}"
+    {{- end -}}
+  {{- end }}
+  src="{{ $src }}" alt="{{ $label }}" loading="lazy" decoding="async"{{ if not .IsBlock }}{{ with .Title }} title="{{ . }}"{{ end }}{{ end }}>
+{{- if .IsBlock -}}
+  <span class="reading-enlarge" aria-hidden="true">{{ partial "station_icon.html" "zoom" }}</span>
+  </div>
+  {{ if ne $full $src }}<noscript><a href="{{ $full }}">查看原图</a></noscript>{{ end }}
+  {{ with (.Title | default $label) }}<figcaption>{{ . }}</figcaption>{{ end }}
+</figure>
+{{- end -}}
